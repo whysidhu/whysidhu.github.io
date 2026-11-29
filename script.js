@@ -8,13 +8,22 @@ const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)
 if (!prefersReducedMotion && document.documentElement.classList.contains('intro-pending')) {
   const logoRevealDuration = 2200;
   const formedNameHold = 3000;
+  const foldDuration = 3800;
+  const letterStagger = 110;
+  const introScreen = document.querySelector('.intro-screen');
+  const foldLetters = document.querySelectorAll('.fx-fold b');
+  const foldShutDuration = foldDuration - logoRevealDuration + (foldLetters.length - 1) * letterStagger;
 
+  window.setTimeout(() => introScreen?.classList.add('intro-hold'), logoRevealDuration);
   window.setTimeout(() => {
-    document.documentElement.classList.add('intro-fading');
+    introScreen?.classList.remove('intro-hold');
     window.setTimeout(() => {
-      document.documentElement.classList.remove('intro-pending', 'intro-fading');
-      document.documentElement.classList.add('intro-done');
-    }, 650);
+      document.documentElement.classList.add('intro-fading');
+      window.setTimeout(() => {
+        document.documentElement.classList.remove('intro-pending', 'intro-fading');
+        document.documentElement.classList.add('intro-done');
+      }, 650);
+    }, foldShutDuration);
   }, logoRevealDuration + formedNameHold);
 }
 
