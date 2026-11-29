@@ -6,25 +6,16 @@ const pageHeader = document.querySelector('.site-header');
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 if (!prefersReducedMotion && document.documentElement.classList.contains('intro-pending')) {
-  const intro = document.querySelector('.intro-screen');
-  const letters = [...document.querySelectorAll('.intro-letter')];
-  const letterInterval = 560;
-  const gatherDuration = 1750;
+  const logoRevealDuration = 2200;
   const formedNameHold = 3000;
 
-  letters.forEach((letter, index) => {
-    window.setTimeout(() => letter.classList.add('is-visible'), 220 + index * letterInterval);
-  });
-
-  const gatherAt = 220 + letters.length * letterInterval + 120;
-  window.setTimeout(() => intro?.classList.add('intro-gather'), gatherAt);
   window.setTimeout(() => {
     document.documentElement.classList.add('intro-fading');
     window.setTimeout(() => {
       document.documentElement.classList.remove('intro-pending', 'intro-fading');
       document.documentElement.classList.add('intro-done');
     }, 650);
-  }, gatherAt + gatherDuration + formedNameHold);
+  }, logoRevealDuration + formedNameHold);
 }
 
 if (menuButton && navigation) {
