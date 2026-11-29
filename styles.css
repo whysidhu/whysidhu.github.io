@@ -44,7 +44,10 @@ body{transition:background-color .35s ease,color .35s ease}.hero h1,.intro-grid 
 @media(max-width:760px){.hero-actions{gap:10px}.hero-actions .button{padding:10px 12px;font-size:10px;gap:9px}.project-visual{min-height:250px}.project-video{width:90%}}
 
 /* Keep decorative overscan from creating a sideways scroll area in iOS Safari. */
-html,body{width:100%;max-width:100%;overflow-x:hidden!important;overscroll-behavior-x:none}
-#main{max-width:100%;overflow-x:hidden}
+html,body{overflow-x:hidden!important;overscroll-behavior-x:none}
+#main{overflow-x:hidden}
 
 @media(max-width:760px){.hero-backdrop-letter{right:0;font-size:clamp(280px,100vw,500px)}}
+
+/* Make the mobile canvas follow the phone viewport even if an ancestor is shrink-wrapped. */
+@media(max-width:760px){html,body{width:100vw!important;min-width:100vw!important;max-width:none!important}#main{width:100vw;max-width:none;margin-inline:0}.section-wrap,.site-header{width:calc(100vw - 32px)!important;max-width:none!important;margin-inline:auto}.hero{width:100vw;max-width:none;margin-inline:0}.intro-band,.interests-section,.projects-section,.direction-section,.next-section,.site-footer{max-width:100vw}}
