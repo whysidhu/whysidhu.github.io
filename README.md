@@ -17,4 +17,4 @@ The deployed page is available at `https://whysidhu.github.io` after the workflo
 - Add project links, video, tools, and responsibilities only after confirming what is public and accurate.
 - Keep phone numbers, home address, student IDs, private school records, and account credentials off the public site. The current page omits direct contact details.
 
-The page has no server, form, or analytics service. It respects the device's reduced-motion preference and retains a solid background if glass blur is unavailable.
+The site has no backend or analytics service. Its portfolio guide runs in the browser and reads `assistant-data.json` plus `learning.json`; questions aren’t sent to a model, stored, or shared. Keep the guide limited to profile details that are already public. The site respects reduced-motion preferences and retains a solid background if glass blur is unavailable.

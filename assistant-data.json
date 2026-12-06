@@ -1,0 +1,48 @@
+{
+  "name": "Sidhu",
+  "welcome": "I’m a portfolio guide for Sidhu. Ask about interests, learning, projects, or future direction.",
+  "fallback": "I don’t have enough information to answer that from the public portfolio. Try asking about Sidhu’s interests, learning path, Python experience, video project, or goals.",
+  "privacy": "I only cover general portfolio details. I don’t provide private information such as exact school details, age, location, or contact information.",
+  "topics": [
+    {
+      "id": "about",
+      "keywords": ["who is sidhu", "who are you", "about sidhu", "tell me about sidhu", "yourself", "profile", "background"],
+      "answer": "Sidhu is a Class 12 student at the beginning of a programming journey. This portfolio shares what he’s learning, creative work in progress, and possible future directions."
+    },
+    {
+      "id": "education",
+      "keywords": ["education", "class 12", "grade", "study", "studies", "subjects", "mpc"],
+      "answer": "Sidhu is a Class 12 MPC student. The portfolio focuses on his interests and learning path rather than detailed school information."
+    },
+    {
+      "id": "interests",
+      "keywords": ["interest", "hobbies", "hobby", "enjoy", "likes", "like", "passionate", "curious", "free time"],
+      "answer": "Sidhu is curious about computer science, cloud and security, and film and storytelling. He enjoys filmmaking and has practised Taekwondo since childhood."
+    },
+    {
+      "id": "programming",
+      "keywords": ["python", "coding", "programming", "code", "experience", "skills", "skill", "cpp", "c++"],
+      "answer": "Sidhu has basic familiarity with Python and is at the beginning of his programming journey. He has said he hasn’t written programs yet; C++, cloud platforms, and cybersecurity are areas he wants to learn."
+    },
+    {
+      "id": "learning",
+      "keywords": ["learning path", "learning curve", "roadmap", "learning", "learn", "studying", "next", "milestone", "stages"],
+      "answer": "The flexible learning plan moves through Python foundations, steady practice, Linux and systems, networking, security foundations, cloud fundamentals, then a small project to build and share. The dates are check-in markers, not deadlines, and the plan doesn’t claim stages are completed."
+    },
+    {
+      "id": "project",
+      "keywords": ["project", "treasure", "video", "ai video", "made", "making", "create", "creative work"],
+      "answer": "The portfolio features an in-progress treasure hunt story video. Sidhu hasn’t documented specific tools, roles, or outcomes yet, so I won’t guess about those. You can watch the current video in the Projects section."
+    },
+    {
+      "id": "future",
+      "keywords": ["goal", "goals", "future", "career", "plan", "plans", "ambition", "abroad", "btech", "australia", "university", "cloud security"],
+      "answer": "Sidhu is considering a BTech in India and may explore postgraduate study abroad later; Australia is one possibility. Cloud security engineering is a career path he’s curious about. These are ideas, not final decisions."
+    },
+    {
+      "id": "contact",
+      "keywords": ["contact", "email", "phone", "number", "address", "reach sidhu", "get in touch"],
+      "answer": "The portfolio doesn’t publish contact details."
+    }
+  ]
+}
