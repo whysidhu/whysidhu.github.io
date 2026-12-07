@@ -35,7 +35,11 @@ if (assistantWidget) {
       body: JSON.stringify({ question })
     });
     const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.detail || 'The learning guide is unavailable.');
+    if (!response.ok) {
+      const error = new Error(result.detail || 'The learning guide is unavailable.');
+      error.requestId = response.headers.get('X-Request-ID');
+      throw error;
+    }
     if (!result.answer) throw new Error('The learning guide returned an empty answer.');
     return result.answer;
   };
@@ -59,8 +63,9 @@ if (assistantWidget) {
 
     try {
       pendingMessage.textContent = await askAgent(question);
-    } catch {
-      pendingMessage.textContent = 'I couldn’t reach the learning guide. Please try again in a moment.';
+    } catch (error) {
+      const reference = error.requestId ? ` Reference: ${error.requestId}.` : '';
+      pendingMessage.textContent = `I couldn’t reach the learning guide. Please try again in a moment.${reference}`;
     } finally {
       input.disabled = false;
       sendButton.disabled = false;
