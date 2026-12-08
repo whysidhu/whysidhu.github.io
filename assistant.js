@@ -28,6 +28,30 @@ if (assistantWidget) {
     return item;
   };
 
+  const renderAssistantAnswer = (element, text) => {
+    const websiteUrl = 'https://whysrini.github.io';
+    const websitePattern = /https:\/\/whysrini\.github\.io\/?/g;
+    const content = document.createDocumentFragment();
+    let cursor = 0;
+    let match;
+
+    while ((match = websitePattern.exec(text)) !== null) {
+      content.append(document.createTextNode(text.slice(cursor, match.index)));
+      const link = document.createElement('a');
+      link.className = 'assistant-inline-link';
+      link.href = websiteUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'whysrini.github.io';
+      link.setAttribute('aria-label', "Open Srini's website in a new tab");
+      content.append(link);
+      cursor = websitePattern.lastIndex;
+    }
+
+    content.append(document.createTextNode(text.slice(cursor)));
+    element.replaceChildren(content);
+  };
+
   const askAgent = async (question) => {
     const response = await fetch(`${apiUrl.replace(/\/$/, '')}/chat`, {
       method: 'POST',
@@ -62,7 +86,7 @@ if (assistantWidget) {
     sendButton.disabled = true;
 
     try {
-      pendingMessage.textContent = await askAgent(question);
+      renderAssistantAnswer(pendingMessage, await askAgent(question));
     } catch (error) {
       const reference = error.requestId ? ` Reference: ${error.requestId}.` : '';
       pendingMessage.textContent = `I couldn’t reach the learning guide. Please try again in a moment.${reference}`;
