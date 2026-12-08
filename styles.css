@@ -76,3 +76,18 @@ body{transition:background-color .35s ease,color .35s ease}.hero h1,.intro-grid 
 html.theme-light .services-intro,html.theme-light .service-card>p:not(.service-label),html.theme-light .services-contact p{color:#59483d}
 .services-process{max-width:810px;margin:24px auto 0;color:#b2a093;font-size:11px;line-height:1.85}.services-process p{margin:0 0 13px}.services-process strong{color:#e3d2c6;font-weight:500}.services-process .text-link{display:inline-flex;color:var(--text)}
 html.theme-light .services-process{color:#59483d}
+
+/* Keep the portfolio Q&A readable when the site uses its light theme. */
+html.theme-light .assistant-toggle{border-color:rgba(99,52,31,.24);background:rgba(255,252,248,.97);color:var(--text);box-shadow:0 12px 36px rgba(67,38,21,.2)}
+html.theme-light .assistant-panel{border-color:var(--line);background:rgba(250,247,243,.98);box-shadow:0 22px 70px rgba(67,38,21,.24)}
+html.theme-light .assistant-header h2{color:var(--text)}
+html.theme-light .assistant-close{border-color:var(--line);background:#fffaf6;color:var(--muted)}
+html.theme-light .assistant-disclosure{color:var(--muted)}
+html.theme-light .assistant-message{border-color:var(--line);color:var(--text)}
+html.theme-light .assistant-answer{background:rgba(255,255,255,.72)}
+html.theme-light .assistant-question{border-color:rgba(193,73,24,.3);background:#f3e4d9;color:#3b2920}
+html.theme-light .assistant-suggestions button{border-color:var(--line);background:rgba(255,255,255,.62);color:var(--muted)}
+html.theme-light .assistant-suggestions button:hover{border-color:var(--blue);color:var(--text)}
+html.theme-light .assistant-form{border-top-color:var(--line)}
+html.theme-light .assistant-form input{border-color:var(--line);background:#fffdfa;color:var(--text)}
+html.theme-light .assistant-form input::placeholder{color:#827064}
