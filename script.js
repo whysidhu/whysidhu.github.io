@@ -2,6 +2,7 @@ const menuButton = document.querySelector('.menu-toggle');
 const navigation = document.querySelector('.site-nav');
 const themeButton = document.querySelector('.theme-toggle');
 const themeLabel = document.querySelector('.theme-label');
+const themeColorMeta = document.querySelector('meta[name="theme-color"]');
 const pageHeader = document.querySelector('.site-header');
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -62,6 +63,7 @@ if (themeButton) {
   const applyTheme = (theme) => {
     const isLight = theme === 'light';
     root.classList.toggle('theme-light', isLight);
+    themeColorMeta?.setAttribute('content', isLight ? '#ffffff' : '#05080f');
     themeButton.setAttribute('aria-pressed', String(isLight));
     themeButton.setAttribute('aria-label', `Switch to ${isLight ? 'dark' : 'light'} theme`);
     if (themeLabel) themeLabel.textContent = isLight ? 'Dark' : 'Light';
