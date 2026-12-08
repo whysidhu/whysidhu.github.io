@@ -9,9 +9,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./styles.css?v=portfolio-guide-20261206" />
+    <link rel="stylesheet" href="./styles.css?v=services-20261208" />
     <script src="./script.js?v=lock-zoom-20261122" defer></script>
-    <script src="./assistant.js?v=portfolio-guide-20261206" defer></script>
+    <script src="./assistant-config.js?v=railway-agent-20261207" defer></script>
+    <script src="./assistant.js?v=services-20261208" defer></script>
     <script src="./learning-page.js" defer></script>
   </head>
   <body class="learning-page">
@@ -25,8 +26,9 @@
         <a href="./index.html#projects">Projects</a>
         <a href="./index.html#direction">Direction</a>
         <a href="./learning.html" aria-current="location">Learning path</a>
+        <a href="./services.html">Services</a>
         <button class="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false"><span class="theme-icon" aria-hidden="true">☼</span><span class="theme-label">Light</span></button>
-        <a class="nav-cta" href="./index.html#contact">Contact &amp; privacy <span aria-hidden="true">↗</span></a>
+        <a class="nav-cta" href="./services.html#contact-us">Contact us <span aria-hidden="true">↗</span></a>
       </nav>
     </header>
 
@@ -73,12 +75,13 @@
       <button class="assistant-toggle" type="button" aria-expanded="false" aria-controls="assistant-panel"><span class="assistant-toggle-dot" aria-hidden="true"></span> Ask about Sidhu <span class="assistant-toggle-arrow" aria-hidden="true">↗</span></button>
       <section class="assistant-panel" id="assistant-panel" role="dialog" aria-labelledby="assistant-title" hidden>
         <header class="assistant-header"><div><p class="assistant-kicker">PORTFOLIO GUIDE</p><h2 id="assistant-title">Ask about Sidhu</h2></div><button class="assistant-close" type="button" aria-label="Close assistant">×</button></header>
-        <p class="assistant-disclosure">A lightweight site guide, not a live AI. It answers from the public portfolio; messages stay on this device and aren’t saved.</p>
+        <p class="assistant-disclosure">This AI guide answers from the public portfolio. Questions are sent to the agent backend and OpenAI to generate a reply. Don’t share private information; this site doesn’t save chat history.</p>
         <ol class="assistant-messages" aria-label="Conversation" aria-live="polite"><li class="assistant-message assistant-answer">Hi! Ask me about Sidhu’s interests, learning path, or video project.</li></ol>
         <div class="assistant-suggestions" aria-label="Try asking">
           <button type="button">What is Sidhu learning?</button>
           <button type="button">Tell me about the video project</button>
           <button type="button">What are Sidhu’s interests?</button>
+          <button type="button">What services do you offer?</button>
         </div>
         <form class="assistant-form">
           <label class="sr-only" for="assistant-question">Ask a question about Sidhu</label>

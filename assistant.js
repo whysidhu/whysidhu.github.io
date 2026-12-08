@@ -60,7 +60,7 @@ if (assistantWidget) {
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) {
-      const error = new Error(result.detail || 'The learning guide is unavailable.');
+      const error = new Error(result.detail || 'The portfolio guide is unavailable.');
       error.requestId = response.headers.get('X-Request-ID');
       throw error;
     }
@@ -80,7 +80,7 @@ if (assistantWidget) {
     if (!question) return;
 
     addMessage(question, 'user');
-    const pendingMessage = addMessage('Checking the learning plan…', 'assistant');
+    const pendingMessage = addMessage('Checking the portfolio…', 'assistant');
     input.value = '';
     input.disabled = true;
     sendButton.disabled = true;
@@ -89,7 +89,7 @@ if (assistantWidget) {
       renderAssistantAnswer(pendingMessage, await askAgent(question));
     } catch (error) {
       const reference = error.requestId ? ` Reference: ${error.requestId}.` : '';
-      pendingMessage.textContent = `I couldn’t reach the learning guide. Please try again in a moment.${reference}`;
+      pendingMessage.textContent = `I couldn’t reach the portfolio guide. Please try again in a moment.${reference}`;
     } finally {
       input.disabled = false;
       sendButton.disabled = false;
