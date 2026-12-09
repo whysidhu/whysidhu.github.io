@@ -52,7 +52,31 @@ body{transition:background-color .35s ease,color .35s ease}.hero h1,.intro-grid 
 @keyframes fx-fold{0%,8%{transform:rotateY(-92deg) translateZ(0);opacity:0;color:color-mix(in srgb,var(--ink) 55%,#000);text-shadow:none;filter:brightness(.55)}22%{transform:rotateY(8deg) translateZ(6px);opacity:1;color:var(--ink);text-shadow:4px 0 10px color-mix(in srgb,var(--ink-2) 35%,transparent);filter:brightness(1.08)}30%,58%{transform:rotateY(0deg) translateZ(0);opacity:1;color:var(--ink);text-shadow:none;filter:brightness(1)}72%{transform:rotateY(-12deg) translateZ(4px);opacity:1;color:var(--ink-3);text-shadow:-3px 0 8px color-mix(in srgb,var(--ink-3) 30%,transparent);filter:brightness(1.05)}86%,100%{transform:rotateY(92deg) translateZ(0);opacity:0;color:color-mix(in srgb,var(--ink) 55%,#000);text-shadow:none;filter:brightness(.55)}}
 @keyframes logo-noise{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(2%,-1%,0)}100%{transform:translate3d(-1%,2%,0)}}@keyframes sidhu-page-reveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:760px){.fx-fold{font-size:clamp(34px,10.5vw,62px);letter-spacing:.075em}}
-@media(prefers-reduced-motion:reduce){.intro-screen{display:none}.intro-pending body>:not(.intro-screen){opacity:1;pointer-events:auto}.intro-done .site-header,.intro-done main,.intro-done .hero-meta{animation:none}}
+
+/* Loading-progress layer for the intro screen. */
+.intro-stack{display:flex;flex-direction:column;align-items:center;gap:34px;width:min(620px,calc(100% - 32px))}
+.intro-progress{width:100%;display:flex;flex-direction:column;gap:10px;opacity:0;transform:translateY(8px);transition:opacity .35s ease,transform .35s ease}
+.intro-pending .intro-progress{opacity:1;transform:translateY(0);transition-delay:.18s}
+.intro-progress-meta{display:flex;align-items:center;justify-content:space-between;font:600 8px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:1.6px;color:#a4b5d1}
+.intro-percent{color:#dceaff;font-weight:500;letter-spacing:1.2px;font-variant-numeric:tabular-nums;text-shadow:0 0 14px rgba(120,170,255,.55)}
+.intro-progress-label{color:#70a6ff}
+.intro-progress-track{position:relative;height:6px;width:100%;border:1px solid rgba(112,166,255,.32);background:rgba(255,255,255,.04);overflow:hidden;border-radius:99px}
+.intro-progress-fill{position:absolute;left:0;top:0;bottom:0;width:100%;transform-origin:left center;transform:scaleX(var(--intro-progress,0));background:linear-gradient(90deg,#458bff,#9bc0ff 55%,#dceaff);box-shadow:0 0 18px rgba(91,150,255,.65),inset 0 0 6px rgba(220,234,255,.5);transition:transform .12s linear}
+.intro-progress-scan{position:absolute;top:-2px;bottom:-2px;width:34%;background:linear-gradient(90deg,transparent,rgba(220,234,255,.32),transparent);filter:blur(1px);transform:translate3d(0,0,0);mix-blend-mode:screen;animation:intro-scan 1.6s linear infinite;will-change:transform}
+@keyframes intro-scan{0%{transform:translate3d(-40%,0,0)}100%{transform:translate3d(140%,0,0)}}
+.intro-progress-glow{position:absolute;left:0;top:0;bottom:0;width:6px;border-radius:99px;background:#dceaff;transform:translate3d(0,0,0);box-shadow:0 0 16px 2px rgba(220,234,255,.85),0 0 38px rgba(120,170,255,.55);opacity:.95;will-change:transform}
+.intro-progress-foot{display:flex;align-items:center;justify-content:space-between;gap:18px;font:600 7px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:1.5px;color:#6c7d97}
+.intro-progress-bytes{display:inline-flex;align-items:center;gap:7px;color:#a4b5d1}
+.intro-progress-bytes b{font-weight:500;letter-spacing:1.1px}
+.intro-progress-dash{color:rgba(120,170,255,.5);letter-spacing:-1px}
+.intro-progress-status{color:#70a6ff;transition:color .35s ease}
+.intro-progress-status[data-state="ready"]{color:#9bc0ff}
+.intro-progress-status[data-state="signed"]{color:#dceaff;text-shadow:0 0 14px rgba(220,234,255,.55)}
+.fx-fold{position:relative}
+.fx-fold::after{content:"";position:absolute;left:-6%;right:-6%;top:-8%;bottom:-8%;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(220,234,255,.05) 0 1px,transparent 1px 3px);mix-blend-mode:overlay;opacity:0;animation:intro-scanlines 4s linear infinite}
+@keyframes intro-scanlines{0%{opacity:.18;background-position:0 0}50%{opacity:.32}100%{opacity:.18;background-position:0 60px}}
+@media(max-width:760px){.intro-stack{gap:24px;width:min(440px,calc(100% - 32px))}.intro-progress-meta,.intro-progress-foot{font-size:7px;letter-spacing:1.2px}}
+@media(prefers-reduced-motion:reduce){.intro-progress-scan,.fx-fold::after{animation:none}.intro-progress-scan{transform:translate3d(60%,0,0)} }
 
 /* Privacy-first portfolio Q&A widget */
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -94,3 +118,22 @@ html.theme-light .assistant-form input::placeholder{color:#61799a}
 
 /* Light theme navigation surface. */
 html.theme-light .site-nav{color:var(--text);background:rgba(255,255,255,.98);border-color:var(--line)}
+
+
+/* Fixed image layer rendered inside the hero section. */
+.hero{position:relative}
+.hero-image{position:absolute;inset:0;z-index:0;pointer-events:none;background-image:url("https://picsum.photos/1600/900");background-size:cover;background-position:center;background-repeat:no-repeat;background-attachment:fixed;filter:saturate(.85) contrast(1.05);opacity:.85}
+.hero-image-veil{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(5,8,15,.7) 0%,rgba(5,8,15,.25) 38%,rgba(5,8,15,.85) 100%),radial-gradient(ellipse at 70% 40%,rgba(67,135,255,.22),transparent 55%)}
+.hero-image-corner{position:absolute;z-index:6;width:14px;height:14px;border-color:var(--blue);border-style:solid;opacity:.9;pointer-events:none}
+.hero-image-corner-tl{top:14px;left:14px;border-width:1px 0 0 1px}
+.hero-image-corner-tr{top:14px;right:14px;border-width:1px 1px 0 0}
+.hero-image-corner-bl{bottom:46px;left:14px;border-width:0 0 1px 1px}
+.hero-image-corner-br{bottom:46px;right:14px;border-width:0 1px 1px 0}
+/* Lift content above the new background layers. */
+.hero>.hero-copy,.hero>.hero-feature{z-index:3}
+@media(max-width:900px){.hero-image-corner-tl,.hero-image-corner-tr{top:12px}.hero-image-corner-tl,.hero-image-corner-bl{left:12px}.hero-image-corner-tr,.hero-image-corner-br{right:12px}.hero-image-corner-bl,.hero-image-corner-br{bottom:40px}}
+@media(max-width:760px){.hero-image{background-attachment:scroll}.hero-image-corner-tl,.hero-image-corner-tr{top:10px}.hero-image-corner-tl,.hero-image-corner-bl{left:10px}.hero-image-corner-tr,.hero-image-corner-br{right:10px}.hero-image-corner-bl,.hero-image-corner-br{bottom:74px}}
+@supports((-webkit-touch-callout:none)){.hero-image{background-attachment:scroll}}
+html.theme-light .hero-image{filter:saturate(.95) contrast(1.02);opacity:.78}
+html.theme-light .hero-image-veil{background:linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.18) 38%,rgba(255,255,255,.82) 100%),radial-gradient(ellipse at 70% 40%,rgba(33,92,185,.16),transparent 55%)}
+@media(prefers-reduced-motion:reduce){.hero-image{background-attachment:scroll}}

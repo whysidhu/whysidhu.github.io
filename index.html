@@ -19,7 +19,24 @@
     <div class="intro-screen" aria-hidden="true">
       <div class="intro-noise"></div>
       <div class="intro-content">
-        <span class="fx-fold intro-name" aria-label="Sidhu"><b style="--i:0">S</b><b style="--i:1">I</b><b style="--i:2">D</b><b style="--i:3">H</b><b style="--i:4">U</b></span>
+        <div class="intro-stack">
+          <span class="fx-fold intro-name" aria-label="Sidhu"><b style="--i:0">S</b><b style="--i:1">I</b><b style="--i:2">D</b><b style="--i:3">H</b><b style="--i:4">U</b></span>
+          <div class="intro-progress" aria-hidden="true">
+            <div class="intro-progress-meta">
+              <span class="intro-progress-label">LOADING SIGNATURE</span>
+              <output class="intro-percent" id="intro-percent" for="intro-progress-track">000%</output>
+            </div>
+            <div class="intro-progress-track" id="intro-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <span class="intro-progress-fill"></span>
+              <span class="intro-progress-scan"></span>
+              <span class="intro-progress-glow"></span>
+            </div>
+            <div class="intro-progress-foot">
+              <span class="intro-progress-bytes"><b>0x00</b><span class="intro-progress-dash">──</span><b>0x5A</b></span>
+              <span class="intro-progress-status" id="intro-progress-status">INITIALISING</span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -52,6 +69,12 @@
           <strong>Treasure hunt<br /><em>AI video</em></strong>
           <span class="feature-link">VIEW PROJECT <span aria-hidden="true">↗</span></span>
         </a>
+        <div class="hero-image" role="img" aria-label="Atmospheric fixed image for the hero section"></div>
+        <div class="hero-image-veil" aria-hidden="true"></div>
+        <span class="hero-image-corner hero-image-corner-tl" aria-hidden="true"></span>
+        <span class="hero-image-corner hero-image-corner-tr" aria-hidden="true"></span>
+        <span class="hero-image-corner hero-image-corner-bl" aria-hidden="true"></span>
+        <span class="hero-image-corner hero-image-corner-br" aria-hidden="true"></span>
         <div class="hero-backdrop-letter" aria-hidden="true">S</div>
         <div class="hero-meta"><span>PORTFOLIO / 01</span><span>SCROLL TO EXPLORE <span class="scroll-line"></span></span><span>EST. 2026</span></div>
       </section>

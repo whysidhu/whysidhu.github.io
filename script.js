@@ -14,6 +14,48 @@ if (!prefersReducedMotion && document.documentElement.classList.contains('intro-
   const introScreen = document.querySelector('.intro-screen');
   const foldLetters = document.querySelectorAll('.fx-fold b');
   const foldShutDuration = foldDuration - logoRevealDuration + (foldLetters.length - 1) * letterStagger;
+  const introProgressFill = introScreen?.querySelector('.intro-progress-fill');
+  const introProgressGlow = introScreen?.querySelector('.intro-progress-glow');
+  const introPercent = document.getElementById('intro-percent');
+  const introStatus = document.getElementById('intro-progress-status');
+  const introTrack = document.getElementById('intro-progress-track');
+  const totalIntroMs = logoRevealDuration + formedNameHold + foldShutDuration + 650;
+
+  const setProgress = (ratio) => {
+    const value = Math.max(0, Math.min(1, ratio));
+    document.documentElement.style.setProperty('--intro-progress', value.toFixed(4));
+    if (introTrack) introTrack.setAttribute('aria-valuenow', String(Math.round(value * 100)));
+    if (introPercent) introPercent.textContent = `${String(Math.round(value * 100)).padStart(3, '0')}%`;
+    if (introStatus) {
+      let state = 'loading';
+      let label = 'INITIALISING';
+      if (value >= 0.18 && value < 0.4) { state = 'fold'; label = 'FOLDING BYTES'; }
+      else if (value >= 0.4 && value < 0.78) { state = 'ready'; label = 'OBJECT FOUND'; }
+      else if (value >= 0.78) { state = 'signed'; label = 'SIGNED · SIDHU'; }
+      introStatus.dataset.state = state;
+      introStatus.textContent = label;
+    }
+  };
+
+  setProgress(0);
+  let introStartTs = null;
+  let introProgressFrame = 0;
+  const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+  const renderIntroProgress = (now) => {
+    if (introStartTs === null) introStartTs = now;
+    const elapsed = now - introStartTs;
+    const ratio = Math.min(1, elapsed / totalIntroMs);
+    const eased = easeInOut(ratio);
+    setProgress(eased);
+    if (ratio < 1) {
+      introProgressFrame = window.requestAnimationFrame(renderIntroProgress);
+    } else {
+      introProgressFrame = 0;
+    }
+  };
+  if (introProgressFill && introPercent) {
+    introProgressFrame = window.requestAnimationFrame(renderIntroProgress);
+  }
 
   window.setTimeout(() => introScreen?.classList.add('intro-hold'), logoRevealDuration);
   window.setTimeout(() => {
@@ -23,9 +65,14 @@ if (!prefersReducedMotion && document.documentElement.classList.contains('intro-
       window.setTimeout(() => {
         document.documentElement.classList.remove('intro-pending', 'intro-fading');
         document.documentElement.classList.add('intro-done');
+        document.documentElement.style.removeProperty('--intro-progress');
+        if (introProgressFrame) window.cancelAnimationFrame(introProgressFrame);
       }, 650);
     }, foldShutDuration);
   }, logoRevealDuration + formedNameHold);
+} else if (prefersReducedMotion && document.documentElement.classList.contains('intro-pending')) {
+  document.documentElement.classList.remove('intro-pending');
+  document.documentElement.classList.add('intro-done');
 }
 
 if (menuButton && navigation) {
