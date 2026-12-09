@@ -129,25 +129,72 @@ if (themeButton) {
 }
 
 const revealTargets = document.querySelectorAll(
-  '.intro-grid > div, .section-heading, .interest-card, .skill-note, .project-card, .timeline-item, .future-note, .next-inner > *'
+  '.intro-grid > div, .section-heading, .section-number, .interest-card, .skill-note, .project-card, .timeline-item, .future-note, .next-inner > *, .next-list p, .services-section-heading, .services-grid > *, .services-contact, .services-overview, .learning-section-heading, .learning-timeline-item, .learning-overview, .learning-principle'
 );
 
-if ('IntersectionObserver' in window) {
-  revealTargets.forEach((element) => element.setAttribute('data-reveal', ''));
-  document.body.classList.add('has-reveals');
+// Headings inside sections deserve the more dramatic "rise" reveal;
+// everything else gets the lighter "fade-up".  This mix matches the
+// design-system research: big moments go big, body details stay quiet.
+const riseSelectors = new Set([
+  '.intro-grid > div h2',
+  '.section-heading h2',
+  '.next-inner h2',
+  '.project-details h3',
+  '.services-section-heading h2',
+  '.services-overview strong',
+  '.services-contact h2'
+]);
+const isRiseElement = (el) => {
+  if (el.matches('h1,h2,h3')) return true;
+  for (const sel of riseSelectors) {
+    if (el.querySelector(sel)) return true;
+  }
+  return false;
+};
 
-  if (prefersReducedMotion) {
-    revealTargets.forEach((element) => element.classList.add('is-visible'));
+const assignRevealAttributes = (element, index) => {
+  const attr = isRiseElement(element) ? 'data-reveal-rise' : 'data-reveal-fade-up';
+  if (!element.hasAttribute(attr)) element.setAttribute(attr, '');
+  element.style.setProperty('--reveal-stagger', String(index));
+};
+
+if (revealTargets.length) {
+  if (!('IntersectionObserver' in window)) {
+    // No IO?  Show everything immediately so it stays readable.
+    revealTargets.forEach((el, i) => assignRevealAttributes(el, i));
+    revealTargets.forEach((el) => el.classList.add('is-visible'));
   } else {
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('is-visible');
-        observer.unobserve(entry.target);
+    document.body.classList.add('has-reveals');
+    if (prefersReducedMotion) {
+      revealTargets.forEach((el, i) => {
+        assignRevealAttributes(el, i);
+        el.classList.add('is-visible');
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -5% 0px' });
+    } else {
+      // Pre-set attributes so opacity:0 applies before observer fires
+      // (avoids a flash of fully-visible content).
+      revealTargets.forEach((el, i) => assignRevealAttributes(el, i));
 
-    revealTargets.forEach((element) => revealObserver.observe(element));
+      // Auto-number per-parent siblings for staggering that reads as
+      // a single sweep inside a row rather than a global cascade.
+      revealTargets.forEach((element) => {
+        const siblings = element.parentElement
+          ? [...element.parentElement.children].filter((c) => c.hasAttribute('data-reveal-fade-up') || c.hasAttribute('data-reveal-rise'))
+          : [];
+        const localIndex = siblings.indexOf(element);
+        element.style.setProperty('--reveal-stagger', String(Math.min(localIndex, 5)));
+      });
+
+      const revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+
+      revealTargets.forEach((element) => revealObserver.observe(element));
+    }
   }
 }
 

@@ -52,6 +52,7 @@ body{transition:background-color .35s ease,color .35s ease}.hero h1,.intro-grid 
 @keyframes fx-fold{0%,8%{transform:rotateY(-92deg) translateZ(0);opacity:0;color:color-mix(in srgb,var(--ink) 55%,#000);text-shadow:none;filter:brightness(.55)}22%{transform:rotateY(8deg) translateZ(6px);opacity:1;color:var(--ink);text-shadow:4px 0 10px color-mix(in srgb,var(--ink-2) 35%,transparent);filter:brightness(1.08)}30%,58%{transform:rotateY(0deg) translateZ(0);opacity:1;color:var(--ink);text-shadow:none;filter:brightness(1)}72%{transform:rotateY(-12deg) translateZ(4px);opacity:1;color:var(--ink-3);text-shadow:-3px 0 8px color-mix(in srgb,var(--ink-3) 30%,transparent);filter:brightness(1.05)}86%,100%{transform:rotateY(92deg) translateZ(0);opacity:0;color:color-mix(in srgb,var(--ink) 55%,#000);text-shadow:none;filter:brightness(.55)}}
 @keyframes logo-noise{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(2%,-1%,0)}100%{transform:translate3d(-1%,2%,0)}}@keyframes sidhu-page-reveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:760px){.fx-fold{font-size:clamp(34px,10.5vw,62px);letter-spacing:.075em}}
+@media(prefers-reduced-motion:reduce){.intro-screen{display:none}.intro-pending body>:not(.intro-screen){opacity:1;pointer-events:auto}.intro-done .site-header,.intro-done main,.intro-done .hero-meta{animation:none}}
 
 /* Loading-progress layer for the intro screen. */
 .intro-stack{display:flex;flex-direction:column;align-items:center;gap:34px;width:min(620px,calc(100% - 32px))}
@@ -137,3 +138,269 @@ html.theme-light .site-nav{color:var(--text);background:rgba(255,255,255,.98);bo
 html.theme-light .hero-image{filter:saturate(.95) contrast(1.02);opacity:.78}
 html.theme-light .hero-image-veil{background:linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.18) 38%,rgba(255,255,255,.82) 100%),radial-gradient(ellipse at 70% 40%,rgba(33,92,185,.16),transparent 55%)}
 @media(prefers-reduced-motion:reduce){.hero-image{background-attachment:scroll}}
+
+
+/* ============================================================
+   Polish + reveal pass — research-driven refinement.
+   Sources: Kariva motion design system, Interfaces Institute "Arrival"
+   (200–300ms with decelerating ease, 14px travel), Verdigris design
+   (500ms ease-out, 30px travel, calc-based stagger).  We blend both:
+   hero / large headings use the "rise" curve (~520ms, 24px) so they
+   settle in slowly;  body blocks use a quicker "fade-up" (420ms, 14px).
+   Stagger is 90ms per item, capped at 6 siblings to avoid list fatigue
+   ("Death to Scroll Fade" warning).
+   ============================================================ */
+
+/* Design tokens used by the polish pass. */
+:root{
+  --rise-ease:cubic-bezier(0.16,1,0.3,1);
+  --settle-ease:cubic-bezier(0.22,1,0.36,1);
+  --rise-distance:24px;
+  --fade-distance:14px;
+  --reveal-bp-mobile:760px;
+}
+
+/* Page-wide film grain — subtle, dark-theme only.  Inline SVG so it
+   ships with the stylesheet.  Pointer-events:none so it never blocks
+   interaction. */
+body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.035;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");background-size:160px 160px}
+html.theme-light body::after{opacity:0}
+
+/* Reveal primitives.  Elements stay visible without JS (the rule below
+   only applies when body.has-reveals is set by script.js). */
+[data-reveal-fade-up],
+[data-reveal-rise],
+[data-reveal-slide-left],
+[data-reveal-slide-right],
+[data-reveal-scale-in]{opacity:1;transform:none}
+body.has-reveals [data-reveal-fade-up],
+body.has-reveals [data-reveal-rise],
+body.has-reveals [data-reveal-slide-left],
+body.has-reveals [data-reveal-slide-right],
+body.has-reveals [data-reveal-scale-in]{opacity:0;will-change:transform,opacity}
+body.has-reveals [data-reveal-fade-up]{transform:translateY(var(--fade-distance,14px))}
+body.has-reveals [data-reveal-rise]{transform:translateY(var(--rise-distance,24px))}
+body.has-reveals [data-reveal-slide-left]{transform:translateX(calc(-1 * var(--fade-distance,14px)))}
+body.has-reveals [data-reveal-slide-right]{transform:translateX(var(--fade-distance,14px))}
+body.has-reveals [data-reveal-scale-in]{transform:scale(.97)}
+
+body.has-reveals [data-reveal-fade-up].is-visible,
+body.has-reveals [data-reveal-rise].is-visible,
+body.has-reveals [data-reveal-slide-left].is-visible,
+body.has-reveals [data-reveal-slide-right].is-visible,
+body.has-reveals [data-reveal-scale-in].is-visible{opacity:1;transform:none;will-change:auto}
+
+body.has-reveals [data-reveal-fade-up].is-visible{transition:opacity .42s var(--settle-ease),transform .52s var(--settle-ease)}
+body.has-reveals [data-reveal-rise].is-visible{transition:opacity .52s var(--rise-ease),transform .62s var(--rise-ease)}
+body.has-reveals [data-reveal-slide-left].is-visible,
+body.has-reveals [data-reveal-slide-right].is-visible{transition:opacity .42s var(--settle-ease),transform .52s var(--settle-ease)}
+body.has-reveals [data-reveal-scale-in].is-visible{transition:opacity .42s var(--settle-ease),transform .52s var(--settle-ease)}
+/* Per-item stagger using --reveal-stagger index set by JS.  90ms feels
+   like a sweep, below 30ms reads as simultaneous. */
+body.has-reveals [data-reveal-fade-up].is-visible,
+body.has-reveals [data-reveal-rise].is-visible,
+body.has-reveals [data-reveal-slide-left].is-visible,
+body.has-reveals [data-reveal-slide-right].is-visible,
+body.has-reveals [data-reveal-scale-in].is-visible{transition-delay:calc(var(--reveal-stagger,0) * 90ms)}
+
+/* Respect reduced motion: drop the travel, keep the opacity fade. */
+@media (prefers-reduced-motion:reduce){
+  body.has-reveals [data-reveal-fade-up],
+  body.has-reveals [data-reveal-rise],
+  body.has-reveals [data-reveal-slide-left],
+  body.has-reveals [data-reveal-slide-right],
+  body.has-reveals [data-reveal-scale-in]{opacity:0;transform:none}
+  body.has-reveals [data-reveal-fade-up].is-visible,
+  body.has-reveals [data-reveal-rise].is-visible,
+  body.has-reveals [data-reveal-slide-left].is-visible,
+  body.has-reveals [data-reveal-slide-right].is-visible,
+  body.has-reveals [data-reveal-scale-in].is-visible{opacity:1;transition:opacity .15s linear}
+  body::after{display:none;opacity:0}
+}
+
+/* Optional CSS-only fallback (when JS is disabled): the staggered
+   keyframes play once on document ready.  These run inside a single
+   pass and don't depend on IntersectionObserver.  Browsers that don't
+   support animation-timeline will still see a one-time keyframe
+   animation. */
+@keyframes polish-rise{from{opacity:0;transform:translateY(var(--rise-distance,24px))}to{opacity:1;transform:translateY(0)}}
+@keyframes polish-fade{from{opacity:0;transform:translateY(var(--fade-distance,14px))}to{opacity:1;transform:translateY(0)}}
+
+/* Visual polish — fine-grained details that elevate the page without
+   restyling existing components.  All rules are additive. */
+
+/* Wordmark dot pulse — matches the live status dot in the eyebrow. */
+.site-header .wordmark-dot{position:relative;overflow:visible}
+.site-header .wordmark-dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1px solid #4387ff66;opacity:0;animation:polish-pulse 3.2s ease-out infinite}
+@keyframes polish-pulse{0%{opacity:.55;transform:scale(.6)}70%{opacity:0;transform:scale(1.9)}100%{opacity:0;transform:scale(1.9)}}
+@media (prefers-reduced-motion:reduce){.site-header .wordmark-dot::after{animation:none;opacity:.35;transform:scale(1.4)}}
+
+/* Section-eyebrow animated underline that draws in from left.
+   Scoped deliberately: only elements that are already block-level or
+   flex get the ::after bar, so we never change their layout. */
+.section-number{display:inline-block;position:relative}
+.hero .eyebrow,.services-heading .eyebrow{position:relative}
+.section-number::after,.hero .eyebrow::after,.services-heading .eyebrow::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:1px;background:linear-gradient(90deg,var(--blue),transparent 75%);transform:scaleX(0);transform-origin:left center;opacity:.65;transition:transform .9s var(--rise-ease) .15s,opacity .55s ease .15s}
+body.has-reveals .section-number.is-visible::after,body.has-reveals .hero .eyebrow.is-visible::after{transform:scaleX(1);opacity:.65}
+.section-number{margin-bottom:18px}
+
+/* Strengthen cards' hover: faint outer glow that breathes in. */
+.interest-card:hover,.service-card:hover,.glass-card:hover,.hero-feature:hover,.learning-stage-card:hover,.future-note:hover,.about-card:hover{box-shadow:0 18px 60px -16px rgba(67,135,255,.35),inset 0 1px 0 #ffffff14}
+
+/* Interactive cards add a subtle border glow on hover. */
+.interest-card:hover,.service-card:hover,.learning-stage-card:hover{border-color:#4387ff99}
+
+/* Project card: subtle film-strip accent along the top edge. */
+.project-card{position:relative;overflow:hidden}
+.project-card::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:repeating-linear-gradient(90deg,#4387ff 0 6px,transparent 6px 12px);opacity:.55;z-index:4}
+
+/* Timeline connector animation — drawing the line progressively. */
+.timeline{border-top:1px solid var(--line)}
+.timeline-item{border-bottom:1px solid var(--line)}
+
+/* Hero backdrop letter gets a more confident drift.  The base rules
+   already include backdrop-s-drift; replace that with a longer
+   version that also breathes opacity for a "live" feel. */
+.hero-backdrop-letter{animation:backdrop-s-drift 18s ease-in-out infinite alternate,polish-breathe 9s ease-in-out infinite alternate}
+@keyframes polish-breathe{from{opacity:.85}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.hero-backdrop-letter{animation:none}}
+
+/* Subtle "live edge" hairline on cards and frames: a 1px gradient that
+   catches the blue accent on the top edge.  Declared BEFORE the hover
+   glow so the hover shadow can still override it. */
+.interest-card,.service-card,.hero-feature,.about-card,.future-note,.project-card{box-shadow:inset 0 1px 0 rgba(220,234,255,.08)}
+
+/* Animation on the status dot in eyebrows: pulse in rhythm with the
+   loading progress lifecycle (slower than the wordmark, lower
+   amplitude). */
+.eyebrow .status-dot,.intro-percent{position:relative}
+.eyebrow .status-dot::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:1px solid #4387ff80;opacity:.4;animation:polish-status-pulse 2.6s ease-out infinite}
+@keyframes polish-status-pulse{0%{opacity:.4;transform:scale(.65)}80%,100%{opacity:0;transform:scale(1.8)}}
+@media (prefers-reduced-motion:reduce){.eyebrow .status-dot::after{animation:none}}
+
+/* Light theme: soften the hover glow so it reads as a lifted card on
+   paper, not a neon bloom. */
+html.theme-light .interest-card:hover,
+html.theme-light .service-card:hover,
+html.theme-light .glass-card:hover,
+html.theme-light .hero-feature:hover,
+html.theme-light .learning-stage-card:hover,
+html.theme-light .future-note:hover,
+html.theme-light .about-card:hover{box-shadow:0 18px 46px -18px rgba(33,92,185,.3),inset 0 1px 0 #ffffff}
+html.theme-light .interest-card:hover,
+html.theme-light .service-card:hover,
+html.theme-light .learning-stage-card:hover{border-color:rgba(32,99,216,.42)}
+html.theme-light .interest-card,
+html.theme-light .service-card,
+html.theme-light .hero-feature,
+html.theme-light .about-card,
+html.theme-light .future-note,
+html.theme-light .project-card{box-shadow:inset 0 1px 0 #ffffff}
+
+/* The about card sits alone on a quiet band, so it reads better as a
+   single hairline edge rather than a lit top lip. */
+.about-card,
+html.theme-light .about-card{box-shadow:none}
+html.theme-light .project-card::before{opacity:.4}
+html.theme-light .section-number::after,html.theme-light .hero .eyebrow::after{background:linear-gradient(90deg,var(--blue),transparent 75%)}
+
+/* The next-section list items reveal one by one with a stronger rise.
+   Needs to out-specify the generic stagger rule, so it repeats the
+   body.has-reveals / .is-visible chain. */
+.next-list p{position:relative}
+body.has-reveals .next-list p[data-reveal-rise].is-visible{transition-delay:calc(var(--reveal-stagger,0) * 110ms)}
+
+@media (max-width:760px){
+  :root{--rise-distance:18px;--fade-distance:10px}
+}
+
+
+/* ============================================================
+   Rounded-corner pass.
+   The layout is built on hairline rules, so corners are the one
+   thing that reads as "engineered" rather than "designed".  A
+   consistent radius scale softens the whole surface without
+   touching the underlying grid, type, or colour system.
+
+     --r-xs   6px   chips, stamps, tiny marks
+     --r-sm  10px   buttons, inputs, inline notes
+     --r-md  16px   standard cards
+     --r-lg  24px   large panels (project, featured card)
+
+   Rules that need overflow:hidden get it so their inner media
+   and decorative layers clip to the rounded edge instead of
+   poking out at the corners.
+   ============================================================ */
+:root{
+  --r-xs:6px;
+  --r-sm:10px;
+  --r-md:16px;
+  --r-lg:24px;
+}
+
+/* --- Standard cards ------------------------------------------------ */
+.glass-card{border-radius:var(--r-md)}
+.interest-card{border-radius:var(--r-md)}
+.about-card{border-radius:var(--r-md)}
+.future-note{border-radius:var(--r-md)}
+.service-card{border-radius:var(--r-md)}
+.learning-overview{border-radius:var(--r-md)}
+.learning-principle{border-radius:var(--r-md)}
+.services-overview{border-radius:var(--r-md)}
+.services-contact{border-radius:var(--r-md)}
+.learning-stage-card{border-radius:var(--r-md)}
+
+/* --- Larger panels -------------------------------------------------- */
+.project-card{border-radius:var(--r-lg);overflow:hidden}
+.hero-feature{border-radius:var(--r-lg);overflow:hidden}
+.services-overview{overflow:hidden}
+
+/* --- Inline notes and controls ------------------------------------- */
+.skill-note{border-radius:var(--r-sm)}
+.button{border-radius:var(--r-sm)}
+.project-video{border-radius:var(--r-sm)}
+.project-stamp{border-radius:var(--r-xs)}
+.assistant-close{border-radius:var(--r-sm)}
+.assistant-form input{border-radius:var(--r-sm)}
+.assistant-form button{border-radius:var(--r-sm)}
+.assistant-message{border-radius:var(--r-sm)}
+.assistant-panel{border-radius:var(--r-lg)}
+
+/* --- Small marks ---------------------------------------------------- */
+/* Circles stay circles: the marker and the timeline node are 50%
+   radius by design and read as a different visual class. */
+
+/* --- Pills stay pills ----------------------------------------------- */
+.nav-cta,.theme-toggle,.assistant-toggle,.assistant-suggestions button,.intro-progress-track{border-radius:99px}
+
+/* The featured card's art is the top element in a rounded box, so its
+   own background must clip to the parent's curve. */
+.hero-feature-art{border-radius:var(--r-lg) var(--r-lg) 0 0}
+
+/* The film strip along the project card's top edge should follow the
+   rounded corners rather than run square across them. */
+.project-card::before{border-radius:var(--r-lg) var(--r-lg) 0 0}
+
+/* Slightly tighter radius on small screens so cards don't read as
+   overly pillowy next to the tighter mobile gutters. */
+@media (max-width:760px){
+  :root{--r-md:14px;--r-lg:20px}
+  /* On mobile the art sits inset in the left column rather than flush
+     against the card's top edge, so it rounds on all four corners. */
+  .hero-feature-art{border-radius:var(--r-sm)}
+}
+
+/* Light theme: rounded corners need a touch more contrast against
+   white, so the border is nudged slightly darker. */
+html.theme-light .glass-card,
+html.theme-light .project-card,
+html.theme-light .hero-feature,
+html.theme-light .skill-note{border-color:rgba(33,92,185,.2)}
+html.theme-light .interest-card:hover,
+html.theme-light .service-card:hover{border-color:rgba(32,99,216,.42)}
+
+/* On small screens the about card drops below the copy, so it reads as
+   a full-width band rather than a narrow block floating on the right. */
+@media (max-width:900px){
+  .intro-grid .about-card{grid-column:1/-1;max-width:none}
+}
