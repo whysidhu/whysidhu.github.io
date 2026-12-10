@@ -454,3 +454,23 @@ html{scroll-padding-top:calc(var(--header-h) + var(--safe-top) + 12px)}
 }
 
 html.theme-light .site-header{background:rgba(255,255,255,.94)}
+
+/* iOS 26 Safari (WebKit bug 301108) can render the page behind the status
+   bar while still positioning a position:fixed header below it — and it
+   reports env(safe-area-inset-top) as 0 in that state, so padding alone
+   cannot close the strip. Paint a solid apron above the header instead:
+   on iPhones the apron fills that strip, and on every other browser it
+   sits outside the viewport and is clipped, so nothing changes. */
+:root{--header-surface:#05080f}
+html.theme-light{--header-surface:#ffffff}
+
+.site-header::before{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:100%;
+  height:calc(var(--safe-top) + 120px);
+  background:var(--header-surface);
+  pointer-events:none;
+}
