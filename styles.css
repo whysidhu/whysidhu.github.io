@@ -463,3 +463,19 @@ html{scroll-padding-top:calc(var(--header-h) + var(--safe-top) + 12px)}
 html.theme-light{--header-surface:#ffffff}
 html.theme-light .site-header{background:var(--header-surface)}
 html.theme-light .site-header.is-scrolled{background:var(--header-surface)}
+
+/* Backup strip: paints the safe area behind the status bar in the header
+   colour, so even if iOS composites the sticky header a pixel or two low
+   there is no sliver of page showing. z-index 19 keeps it under the header
+   (20) and under the intro overlay (100), which is always dark. */
+body::before{
+  content:"";
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  height:var(--safe-top);
+  background:var(--header-surface);
+  pointer-events:none;
+  z-index:19;
+}
