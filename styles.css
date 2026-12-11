@@ -418,6 +418,7 @@ html{background:var(--bg)}
   --safe-top:env(safe-area-inset-top,0px);
   --safe-left:env(safe-area-inset-left,0px);
   --safe-right:env(safe-area-inset-right,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
   --header-surface:#05080f;
 }
 
@@ -471,11 +472,20 @@ html.theme-light .site-header.is-scrolled{background:var(--header-surface)}
 body::before{
   content:"";
   position:fixed;
-  top:0;
+  top:-1px;
   left:0;
   right:0;
-  height:var(--safe-top);
+  height:calc(var(--safe-top) + 1px);
   background:var(--header-surface);
   pointer-events:none;
-  z-index:19;
+  z-index:21;
+}
+
+.site-header{
+  width: 100%;
+  height: calc(var(--header-h) + var(--safe-top) + 1px);
+  margin: 0;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  z-index: 1000;
 }

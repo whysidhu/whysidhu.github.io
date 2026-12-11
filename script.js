@@ -244,3 +244,5 @@ if (canUseMagneticHover && magneticButton) {
     magneticButton.style.setProperty('--mag-y', '0px');
   });
 }
+
+  
