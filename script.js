@@ -14,6 +14,48 @@ if (!prefersReducedMotion && document.documentElement.classList.contains('intro-
   const introScreen = document.querySelector('.intro-screen');
   const foldLetters = document.querySelectorAll('.fx-fold b');
   const foldShutDuration = foldDuration - logoRevealDuration + (foldLetters.length - 1) * letterStagger;
+  const introProgressFill = introScreen?.querySelector('.intro-progress-fill');
+  const introProgressGlow = introScreen?.querySelector('.intro-progress-glow');
+  const introPercent = document.getElementById('intro-percent');
+  const introStatus = document.getElementById('intro-progress-status');
+  const introTrack = document.getElementById('intro-progress-track');
+  const totalIntroMs = logoRevealDuration + formedNameHold + foldShutDuration + 650;
+
+  const setProgress = (ratio) => {
+    const value = Math.max(0, Math.min(1, ratio));
+    document.documentElement.style.setProperty('--intro-progress', value.toFixed(4));
+    if (introTrack) introTrack.setAttribute('aria-valuenow', String(Math.round(value * 100)));
+    if (introPercent) introPercent.textContent = `${String(Math.round(value * 100)).padStart(3, '0')}%`;
+    if (introStatus) {
+      let state = 'loading';
+      let label = 'INITIALISING';
+      if (value >= 0.18 && value < 0.4) { state = 'fold'; label = 'FOLDING BYTES'; }
+      else if (value >= 0.4 && value < 0.78) { state = 'ready'; label = 'OBJECT FOUND'; }
+      else if (value >= 0.78) { state = 'signed'; label = 'SIGNED · SIDHU'; }
+      introStatus.dataset.state = state;
+      introStatus.textContent = label;
+    }
+  };
+
+  setProgress(0);
+  let introStartTs = null;
+  let introProgressFrame = 0;
+  const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+  const renderIntroProgress = (now) => {
+    if (introStartTs === null) introStartTs = now;
+    const elapsed = now - introStartTs;
+    const ratio = Math.min(1, elapsed / totalIntroMs);
+    const eased = easeInOut(ratio);
+    setProgress(eased);
+    if (ratio < 1) {
+      introProgressFrame = window.requestAnimationFrame(renderIntroProgress);
+    } else {
+      introProgressFrame = 0;
+    }
+  };
+  if (introProgressFill && introPercent) {
+    introProgressFrame = window.requestAnimationFrame(renderIntroProgress);
+  }
 
   window.setTimeout(() => introScreen?.classList.add('intro-hold'), logoRevealDuration);
   window.setTimeout(() => {
@@ -23,9 +65,14 @@ if (!prefersReducedMotion && document.documentElement.classList.contains('intro-
       window.setTimeout(() => {
         document.documentElement.classList.remove('intro-pending', 'intro-fading');
         document.documentElement.classList.add('intro-done');
+        document.documentElement.style.removeProperty('--intro-progress');
+        if (introProgressFrame) window.cancelAnimationFrame(introProgressFrame);
       }, 650);
     }, foldShutDuration);
   }, logoRevealDuration + formedNameHold);
+} else if (prefersReducedMotion && document.documentElement.classList.contains('intro-pending')) {
+  document.documentElement.classList.remove('intro-pending');
+  document.documentElement.classList.add('intro-done');
 }
 
 if (menuButton && navigation) {
@@ -82,25 +129,72 @@ if (themeButton) {
 }
 
 const revealTargets = document.querySelectorAll(
-  '.intro-grid > div, .section-heading, .interest-card, .skill-note, .project-card, .timeline-item, .future-note, .next-inner > *'
+  '.intro-grid > div, .section-heading, .section-number, .interest-card, .skill-note, .project-card, .timeline-item, .future-note, .next-inner > *, .next-list p, .services-section-heading, .services-grid > *, .services-contact, .services-overview, .learning-section-heading, .learning-timeline-item, .learning-overview, .learning-principle'
 );
 
-if ('IntersectionObserver' in window) {
-  revealTargets.forEach((element) => element.setAttribute('data-reveal', ''));
-  document.body.classList.add('has-reveals');
+// Headings inside sections deserve the more dramatic "rise" reveal;
+// everything else gets the lighter "fade-up".  This mix matches the
+// design-system research: big moments go big, body details stay quiet.
+const riseSelectors = new Set([
+  '.intro-grid > div h2',
+  '.section-heading h2',
+  '.next-inner h2',
+  '.project-details h3',
+  '.services-section-heading h2',
+  '.services-overview strong',
+  '.services-contact h2'
+]);
+const isRiseElement = (el) => {
+  if (el.matches('h1,h2,h3')) return true;
+  for (const sel of riseSelectors) {
+    if (el.querySelector(sel)) return true;
+  }
+  return false;
+};
 
-  if (prefersReducedMotion) {
-    revealTargets.forEach((element) => element.classList.add('is-visible'));
+const assignRevealAttributes = (element, index) => {
+  const attr = isRiseElement(element) ? 'data-reveal-rise' : 'data-reveal-fade-up';
+  if (!element.hasAttribute(attr)) element.setAttribute(attr, '');
+  element.style.setProperty('--reveal-stagger', String(index));
+};
+
+if (revealTargets.length) {
+  if (!('IntersectionObserver' in window)) {
+    // No IO?  Show everything immediately so it stays readable.
+    revealTargets.forEach((el, i) => assignRevealAttributes(el, i));
+    revealTargets.forEach((el) => el.classList.add('is-visible'));
   } else {
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('is-visible');
-        observer.unobserve(entry.target);
+    document.body.classList.add('has-reveals');
+    if (prefersReducedMotion) {
+      revealTargets.forEach((el, i) => {
+        assignRevealAttributes(el, i);
+        el.classList.add('is-visible');
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -5% 0px' });
+    } else {
+      // Pre-set attributes so opacity:0 applies before observer fires
+      // (avoids a flash of fully-visible content).
+      revealTargets.forEach((el, i) => assignRevealAttributes(el, i));
 
-    revealTargets.forEach((element) => revealObserver.observe(element));
+      // Auto-number per-parent siblings for staggering that reads as
+      // a single sweep inside a row rather than a global cascade.
+      revealTargets.forEach((element) => {
+        const siblings = element.parentElement
+          ? [...element.parentElement.children].filter((c) => c.hasAttribute('data-reveal-fade-up') || c.hasAttribute('data-reveal-rise'))
+          : [];
+        const localIndex = siblings.indexOf(element);
+        element.style.setProperty('--reveal-stagger', String(Math.min(localIndex, 5)));
+      });
+
+      const revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+
+      revealTargets.forEach((element) => revealObserver.observe(element));
+    }
   }
 }
 
@@ -150,3 +244,5 @@ if (canUseMagneticHover && magneticButton) {
     magneticButton.style.setProperty('--mag-y', '0px');
   });
 }
+
+  
