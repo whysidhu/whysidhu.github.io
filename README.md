@@ -1,20 +1,49 @@
-# Student Portfolio
+# Siddharth’s portfolio
 
-A responsive, no-build static portfolio made with HTML, CSS, and a small amount of JavaScript. It publishes as the GitHub user site at [https://whysidhu.github.io](https://whysidhu.github.io).
+React 18 + Vite 6 + Tailwind CSS 3. The portfolio, learning path, services, animations, light/dark theme, and Python-backed chat are preserved. CopilotKit is deferred to the next step.
 
-## Publish with GitHub Pages
+## Develop locally
 
-1. Push this folder to the `whysidhu.github.io` repository on the `main` branch.
-2. In the repository, open **Settings → Pages** and select **GitHub Actions** as the build and deployment source.
-3. The workflow in `.github/workflows/pages.yml` publishes the site after each push to `main`. You can also start a run from the **Actions** tab.
+Use Node.js 22 and npm:
 
-The deployed page is available at `https://whysidhu.github.io` after the workflow completes.
+```sh
+npm ci
+npm run dev
+```
 
-## Personalize before publishing
+Open the URL printed by Vite. To use a local Python agent, copy `.env.example` to `.env` and set `VITE_ASSISTANT_API_URL=http://127.0.0.1:8000`. Restart Vite after changing it. The default is the existing Railway agent. Configure the Python backend’s `ALLOWED_ORIGINS` to include your local frontend origin (normally `http://localhost:5173`) and published domain.
 
-- Keep the profile details accurate and limited to information the student is comfortable sharing.
-- Add a GitHub profile link only after confirming the correct public URL.
-- Add project links, video, tools, and responsibilities only after confirming what is public and accurate.
-- Keep phone numbers, home address, student IDs, private school records, and account credentials off the public site. The current page omits direct contact details.
+`VITE_*` values are public and compiled into the browser bundle. Keep OpenAI and Resend keys in the Python backend, never here.
 
-The portfolio chat calls the Python agent in `../qa-Agent`. The agent uses Microsoft Agent Framework with the OpenAI API and answers from `qa-Agent/About-me.md` and `learning.json` in Siddharth's first-person voice. Questions are sent to the backend and OpenAI to generate a response; the site does not save chat history. Do not put API keys in this frontend repository. See `../qa-Agent/README.md` to run the backend and site locally or prepare the Railway service. The site respects reduced-motion preferences and retains a solid background if glass blur is unavailable.
+## Build and check
+
+```sh
+npm test
+npm run build
+npm run preview
+# One-time browser installation, then desktop and mobile checks:
+npx playwright install chromium
+npm run test:e2e
+```
+
+Browser tests mock chat responses; they do not send questions to the live agent or OpenAI.
+
+## GitHub Pages
+
+GitHub Pages supports this app: Vite produces static HTML, JavaScript, CSS, and public assets in `dist/`. The workflow in `.github/workflows/pages.yml` installs dependencies, tests, builds, and publishes `dist/` when changes reach `main`.
+
+In **Settings → Pages**, select **GitHub Actions** as the source. Optionally set the repository Actions variable `VITE_ASSISTANT_API_URL` to override the Railway URL at build time. `public/CNAME` preserves `whysidhu.me`; change or remove it if deploying without that custom domain.
+
+The entry points `/`, `/index.html`, `/learning.html`, and `/services.html` retain existing links and support direct visits and refreshes without an SPA fallback. Relative asset paths support repository subpaths. GitHub Pages serves the frontend only; the Python API remains on Railway. A future CopilotKit integration will need a compatible backend/runtime.
+
+## Edit the site
+
+- `src/pages/`: React page content.
+- `src/components/`: shared navigation, footer, introduction, timeline, and chat.
+- `src/portfolio.css`: preserved custom design, responsive rules, and animation styles.
+- `src/styles.css` and `tailwind.config.js`: Tailwind utilities and shared styles. Preflight is disabled to preserve the established design.
+- `src/effects.js`: lifecycle-managed scroll reveals and presentation animations.
+- `public/learning.json`: editable learning milestones, also published at `/learning.json` for the Python agent. Rebuild after edits.
+- `public/assets/`: published video and other static assets.
+
+The chat continues to POST `{ "question": "..." }` to `/chat` and read `{ "answer": "..." }`. Conversation exists only in React memory and resets when navigating or reloading. The backend’s separate email follow-up feature is not added by this migration.

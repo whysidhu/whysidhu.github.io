@@ -1,98 +1,16 @@
 <!doctype html>
 <html lang="en">
-  <head>
+<head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#05080f" />
-    <meta name="application-name" content="1st Ranker" />
-    <meta name="author" content="Siddharth" />
-    <meta name="description" content="A student exploring code, cloud, security, and storytelling." />
+    <meta name="description" content="A dated, editable learning timeline for Siddharth’s journey through programming, Linux, networking, security, and cloud foundations." />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <title>Learning Path — 1st Ranker</title>
+    <title>Learning Path — Siddharth</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./styles.css?v=ios-notch-strip-20261216" />
-    <script src="./script.js?v=blue-theme-20261216" defer></script>
-    <script src="./assistant-config.js?v=railway-agent-20261216" defer></script>
-    <script src="./assistant.js?v=services-20261216" defer></script>
-    <script src="./learning-page.js" defer></script>
-  </head>
-  <body class="learning-page">
 
-    <header class="site-header">
-      <a class="wordmark" href="./index.html#top" aria-label="Siddharth’s portfolio home"><span class="wordmark-dot"></span> Siddharth <span class="wordmark-caption">FIELD NOTES · 2026</span></a>
-      <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open navigation"><span></span><span></span></button>
-      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
-        <a href="./index.html#about">About</a>
-        <a href="./index.html#interests">Interests</a>
-        <a href="./index.html#projects">Projects</a>
-        <a href="./index.html#direction">Direction</a>
-        <a href="./learning.html" aria-current="location">Learning path</a>
-        <a href="./services.html">Services</a>
-        <button class="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false"><span class="theme-icon" aria-hidden="true">☼</span><span class="theme-label">Light</span></button>
-        <a class="nav-cta" href="./services.html#contact-us">Contact us <span aria-hidden="true">↗</span></a>
-      </nav>
-    </header>
-
-    <main class="learning-main section-wrap" id="main">
-      <p class="learning-breadcrumb"><a href="./index.html">HOME</a><span aria-hidden="true">/</span> LEARNING PATH</p>
-      <section class="learning-hero" aria-labelledby="learning-title">
-        <div class="learning-heading">
-          <p class="eyebrow"><span class="status-dot"></span> A FLEXIBLE PLAN · BUILT TO GROW</p>
-          <h1 id="learning-title">A learning curve,<br /><span class="serif-accent">built step by step.</span></h1>
-          <p class="learning-intro" id="learning-intro">Loading the learning path…</p>
-          <a class="button button-primary learning-jump" href="#timeline">Explore the timeline <span aria-hidden="true">↓</span></a>
-        </div>
-        <aside class="learning-overview glass-card" aria-label="Learning timeline overview">
-          <div class="overview-heading"><span>THE LEARNING CURVE</span><span id="stage-count">— STAGES</span></div>
-          <svg class="learning-curve" id="learning-curve" viewBox="0 0 720 280" role="img" aria-label="A rising curve connecting the learning stages"></svg>
-          <div class="overview-baseline"><span>STARTING POINT</span><strong id="learning-start">Loading…</strong></div>
-        </aside>
-      </section>
-
-      <section class="learning-roadmap" id="timeline" aria-labelledby="timeline-title">
-        <div class="learning-section-heading">
-          <div><p class="eyebrow">01 / THE ROAD AHEAD</p><h2 id="timeline-title">Learn it.<br /><span class="serif-accent">Try it. Build with it.</span></h2></div>
-          <p class="learning-schedule-note" id="schedule-note">Loading milestone notes…</p>
-        </div>
-        <ol class="learning-timeline" id="learning-timeline" aria-label="Dated learning milestones">
-          <li class="timeline-loading">Loading milestones…</li>
-        </ol>
-      </section>
-
-      <aside class="learning-principle glass-card">
-        <span class="principle-mark" aria-hidden="true">↗</span>
-        <div><p class="eyebrow">A CHECKPOINT, NOT A FINISH LINE</p><h2>Understand it well enough to explain it, repeat it, and build something small with it.</h2></div>
-        <a class="text-link" href="./index.html#projects">See the project log <span aria-hidden="true">↗</span></a>
-      </aside>
-      <p class="learning-edit-note">This page reads its milestones from <code>learning.json</code>. Update the dates or stage details there as the plan changes.</p>
-    </main>
-
-    <footer class="site-footer section-wrap learning-footer">
-      <a class="wordmark" href="./index.html#top"><span class="wordmark-dot"></span> Siddharth</a>
-      <p>Made with curiosity. Updated as I learn.</p>
-      <small>© 2026 · STUDENT PORTFOLIO</small>
-    </footer>
-    <aside class="portfolio-assistant" aria-label="Portfolio Q and A">
-      <button class="assistant-toggle" type="button" aria-expanded="false" aria-controls="assistant-panel"><span class="assistant-toggle-dot" aria-hidden="true"></span> Ask about Sidhu <span class="assistant-toggle-arrow" aria-hidden="true">↗</span></button>
-      <section class="assistant-panel" id="assistant-panel" role="dialog" aria-labelledby="assistant-title" hidden>
-        <header class="assistant-header"><div><p class="assistant-kicker">PORTFOLIO GUIDE</p><h2 id="assistant-title">Ask about Sidhu</h2></div><button class="assistant-close" type="button" aria-label="Close assistant">×</button></header>
-        <p class="assistant-disclosure">This AI guide answers from the public portfolio. Questions are sent to the agent backend and OpenAI to generate a reply. Don’t share private information; this site doesn’t save chat history.</p>
-        <ol class="assistant-messages" aria-label="Conversation" aria-live="polite"><li class="assistant-message assistant-answer">Hi! Ask me about Sidhu’s interests, learning path, or video project.</li></ol>
-        <div class="assistant-suggestions" aria-label="Try asking">
-          <button type="button">What is Sidhu learning?</button>
-          <button type="button">Tell me about the video project</button>
-          <button type="button">What are Sidhu’s interests?</button>
-          <button type="button">What services do you offer?</button>
-        </div>
-        <form class="assistant-form">
-          <label class="sr-only" for="assistant-question">Ask a question about Sidhu</label>
-          <input id="assistant-question" name="question" type="text" maxlength="280" autocomplete="off" placeholder="Ask a question…" required />
-          <button type="submit" aria-label="Send question">↗</button>
-        </form>
-        <p class="assistant-note">Only published portfolio details are included.</p>
-      </section>
-    </aside>
-  </body>
+</head>
+<body><div id="root"></div><script type="module" src="./src/main.jsx"></script></body>
 </html>

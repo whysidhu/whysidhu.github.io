@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Keep the established visual design; Tailwind owns reusable layout utilities. */
+@layer components {
+  .learning-stage-details { @apply grid gap-5; }
+  .assistant-suggestions button { @apply disabled:cursor-wait disabled:opacity-50; }
+}
+
+button:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 4px;
+}

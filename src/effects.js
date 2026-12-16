@@ -1,11 +1,11 @@
-const menuButton = document.querySelector('.menu-toggle');
-const navigation = document.querySelector('.site-nav');
-const themeButton = document.querySelector('.theme-toggle');
-const themeLabel = document.querySelector('.theme-label');
-const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+export function initializeEffects() {
+const controller = new AbortController();
+const { signal } = controller;
+const timers = [];
+const cleanups = [];
+const later = (callback, delay) => { const id = window.setTimeout(callback, delay); timers.push(id); return id; };
 const pageHeader = document.querySelector('.site-header');
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 if (!prefersReducedMotion && document.documentElement.classList.contains('intro-pending')) {
   const logoRevealDuration = 2200;
   const formedNameHold = 3000;
@@ -40,6 +40,7 @@ if (!prefersReducedMotion && document.documentElement.classList.contains('intro-
   setProgress(0);
   let introStartTs = null;
   let introProgressFrame = 0;
+  cleanups.push(() => cancelAnimationFrame(introProgressFrame));
   const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
   const renderIntroProgress = (now) => {
     if (introStartTs === null) introStartTs = now;
@@ -57,12 +58,12 @@ if (!prefersReducedMotion && document.documentElement.classList.contains('intro-
     introProgressFrame = window.requestAnimationFrame(renderIntroProgress);
   }
 
-  window.setTimeout(() => introScreen?.classList.add('intro-hold'), logoRevealDuration);
-  window.setTimeout(() => {
+  later(() => introScreen?.classList.add('intro-hold'), logoRevealDuration);
+  later(() => {
     introScreen?.classList.remove('intro-hold');
-    window.setTimeout(() => {
+    later(() => {
       document.documentElement.classList.add('intro-fading');
-      window.setTimeout(() => {
+      later(() => {
         document.documentElement.classList.remove('intro-pending', 'intro-fading');
         document.documentElement.classList.add('intro-done');
         document.documentElement.style.removeProperty('--intro-progress');
@@ -73,59 +74,6 @@ if (!prefersReducedMotion && document.documentElement.classList.contains('intro-
 } else if (prefersReducedMotion && document.documentElement.classList.contains('intro-pending')) {
   document.documentElement.classList.remove('intro-pending');
   document.documentElement.classList.add('intro-done');
-}
-
-if (menuButton && navigation) {
-  const closeMenu = () => {
-    menuButton.setAttribute('aria-expanded', 'false');
-    menuButton.setAttribute('aria-label', 'Open navigation');
-    navigation.classList.remove('is-open');
-  };
-
-  menuButton.addEventListener('click', () => {
-    const expanded = menuButton.getAttribute('aria-expanded') === 'true';
-    menuButton.setAttribute('aria-expanded', String(!expanded));
-    menuButton.setAttribute('aria-label', expanded ? 'Open navigation' : 'Close navigation');
-    navigation.classList.toggle('is-open', !expanded);
-  });
-
-  navigation.addEventListener('click', (event) => {
-    if (event.target.closest('a')) closeMenu();
-  });
-
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') closeMenu();
-  });
-}
-
-if (themeButton) {
-  const root = document.documentElement;
-  let savedTheme = null;
-  try {
-    savedTheme = localStorage.getItem('portfolio-theme');
-  } catch {
-    // Keep the default theme when storage is unavailable.
-  }
-
-  const applyTheme = (theme) => {
-    const isLight = theme === 'light';
-    root.classList.toggle('theme-light', isLight);
-    themeColorMeta?.setAttribute('content', isLight ? '#ffffff' : '#05080f');
-    themeButton.setAttribute('aria-pressed', String(isLight));
-    themeButton.setAttribute('aria-label', `Switch to ${isLight ? 'dark' : 'light'} theme`);
-    if (themeLabel) themeLabel.textContent = isLight ? 'Dark' : 'Light';
-  };
-
-  applyTheme(savedTheme === 'light' ? 'light' : 'dark');
-  themeButton.addEventListener('click', () => {
-    const nextTheme = root.classList.contains('theme-light') ? 'dark' : 'light';
-    applyTheme(nextTheme);
-    try {
-      localStorage.setItem('portfolio-theme', nextTheme);
-    } catch {
-      // The toggle still works for the current page view.
-    }
-  });
 }
 
 const revealTargets = document.querySelectorAll(
@@ -194,6 +142,7 @@ if (revealTargets.length) {
       }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
 
       revealTargets.forEach((element) => revealObserver.observe(element));
+      cleanups.push(() => revealObserver.disconnect());
     }
   }
 }
@@ -223,8 +172,8 @@ const requestScrollUpdate = () => {
   if (!scrollFrame) scrollFrame = window.requestAnimationFrame(updateScrollState);
 };
 
-window.addEventListener('scroll', requestScrollUpdate, { passive: true });
-window.addEventListener('resize', requestScrollUpdate, { passive: true });
+window.addEventListener('scroll', requestScrollUpdate, { passive: true, signal });
+window.addEventListener('resize', requestScrollUpdate, { passive: true, signal });
 updateScrollState();
 
 const canUseMagneticHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches && !prefersReducedMotion;
@@ -237,12 +186,20 @@ if (canUseMagneticHover && magneticButton) {
     const offsetY = (event.clientY - bounds.top - bounds.height / 2) * 0.08;
     magneticButton.style.setProperty('--mag-x', `${offsetX.toFixed(1)}px`);
     magneticButton.style.setProperty('--mag-y', `${offsetY.toFixed(1)}px`);
-  });
+  }, { signal });
 
   magneticButton.addEventListener('pointerleave', () => {
     magneticButton.style.setProperty('--mag-x', '0px');
     magneticButton.style.setProperty('--mag-y', '0px');
-  });
+  }, { signal });
 }
 
   
+return () => {
+ controller.abort();
+ timers.forEach(clearTimeout);
+ cleanups.forEach(cleanup => cleanup());
+ cancelAnimationFrame(scrollFrame);
+ document.body.classList.remove('has-reveals');
+};
+}

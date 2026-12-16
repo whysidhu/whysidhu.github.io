@@ -18,12 +18,25 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Test API contract
+        run: npm test
+      - name: Build React site
+        run: npm run build
+        env:
+          VITE_ASSISTANT_API_URL: ${{ vars.VITE_ASSISTANT_API_URL || 'https://qa-agent.up.railway.app' }}
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload site files
         uses: actions/upload-pages-artifact@v4
         with:
-          path: .
+          path: dist
 
   deploy:
     needs: build
