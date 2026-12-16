@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
-import { HashRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Home from './pages/Home';
 import Services from './pages/Services';
 import Learning from './pages/Learning';
@@ -9,8 +9,15 @@ import Footer from './components/Footer';
 import Intro from './components/Intro';
 import Assistant from './components/Assistant';
 import { initializeEffects } from './effects';
+import { routeDetails, normalizeLegacyUrl } from './routes';
 import './portfolio.css';
 import './styles.css';
+
+// Upgrade old hash/encoded-anchor links and normalize Pages directory redirects.
+const cleanPath = normalizeLegacyUrl(window.location.pathname, window.location.hash);
+if (cleanPath !== window.location.pathname || window.location.hash) {
+  window.history.replaceState(null, '', cleanPath + window.location.search);
+}
 
 const metadata = {
   home: ['Siddharth — Student Portfolio', 'A student portfolio in progress: learning, creative work, and future directions.'],
@@ -20,13 +27,13 @@ const metadata = {
 
 function App() {
   const location = useLocation();
-  const page = location.pathname === '/learning' ? 'learning' : location.pathname === '/services' ? 'services' : 'home';
+  const { page = 'home', section } = routeDetails[location.pathname] || {};
   const firstVisit = useRef(true);
   useLayoutEffect(() => {
     document.body.className = page === 'home' ? '' : `${page}-page`;
     document.title = metadata[page][0];
     document.querySelector('meta[name="description"]').content = metadata[page][1];
-    if (firstVisit.current && page === 'home' && !location.hash && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (firstVisit.current && page === 'home' && !section && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       document.documentElement.classList.remove('intro-done');
       document.documentElement.classList.add('intro-pending');
     }
@@ -35,7 +42,7 @@ function App() {
   }, [page]);
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      const target = document.getElementById(location.hash.slice(1));
+      const target = document.getElementById(section);
       if (target) {
         target.scrollIntoView();
         if (target.id === 'main') target.focus({ preventScroll: true });
@@ -44,13 +51,15 @@ function App() {
     return () => cancelAnimationFrame(frame);
   }, [location]);
   return <>
-    <Link className="skip-link" to={`${location.pathname}#main`}>Skip to content</Link>
+    <button className="skip-link" onClick={() => {
+      const main = document.getElementById('main');
+      main?.scrollIntoView();
+      main?.focus({ preventScroll: true });
+    }}>Skip to content</button>
     {page === 'home' && <Intro />}
     <Header page={page} />
     <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/learning" element={<Learning />} />
-      <Route path="/services" element={<Services />} />
+      {Object.entries(routeDetails).map(([path, details]) => <Route key={path} path={path} element={details.page === 'learning' ? <Learning /> : details.page === 'services' ? <Services /> : <Home />} />)}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
     <Footer page={page} />
@@ -58,4 +67,4 @@ function App() {
   </>;
 }
 
-createRoot(document.getElementById('root')).render(<HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><App /></HashRouter>);
+createRoot(document.getElementById('root')).render(<BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><App /></BrowserRouter>);

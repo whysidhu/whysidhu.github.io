@@ -34,7 +34,11 @@ GitHub Pages supports this app: Vite produces static HTML, JavaScript, CSS, and 
 
 In **Settings → Pages**, select **GitHub Actions** as the source. Optionally set the repository Actions variable `VITE_ASSISTANT_API_URL` to override the Railway URL at build time. `public/CNAME` preserves `whysidhu.me`; change or remove it if deploying without that custom domain.
 
-One `index.html` loads the React app. React Router handles `/#/`, `/#/learning`, and `/#/services`, including direct visits, refreshes, and browser back/forward on GitHub Pages. The old `/learning.html` and `/services.html` URLs are removed; update bookmarks to the new hash routes. Relative asset paths support repository subpaths. GitHub Pages serves the frontend only; the Python API remains on Railway. A future CopilotKit integration will need a compatible backend/runtime.
+One source `index.html` loads the React app. React Router handles `/`, `/learning`, and `/services` with clean URLs. The build copies the same React entry into a route directory for every page and section in `src/routes.js` so GitHub Pages can serve direct visits and refreshes with HTTP 200. These are generated hosting files, not separately maintained HTML pages. A generated `404.html` also loads the app for unmatched URLs (with an HTTP 404 status).
+
+GitHub Pages may redirect a direct visit to a trailing-slash URL; the app normalizes it back to `/learning` or `/services`. Previously shared `/#/learning` and `/#/services` links are converted to clean URLs. Section links also use clean paths: `/about`, `/interests`, `/projects`, `/direction`, `/learning/timeline`, `/services/offerings`, and `/services/contact-us`. Old anchor links (including encoded ones) are normalized to these paths. Assets use root-relative URLs for the `whysidhu.me` custom domain/user site; deploying under a repository subpath requires changing the base and router configuration.
+
+GitHub Pages serves the frontend only; the Python API remains on Railway. A future CopilotKit integration will need a compatible backend/runtime.
 
 ## Edit the site
 

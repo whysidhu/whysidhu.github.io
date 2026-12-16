@@ -10,11 +10,11 @@ export default function Home() {
           </div>
           <h1 id="hero-title">Curious by<br /><span className="serif-accent">nature.</span> Building<br />my next chapter.</h1>
           <div className="hero-outro">
-            <div className="hero-actions"><Link className="button button-primary" to="/#projects">Explore my work <span aria-hidden="true">↓</span></Link><Link className="button button-secondary" to="/learning">Learning path <span aria-hidden="true">↗</span></Link><Link className="text-link" to="/#about">A little about me <span aria-hidden="true">↘</span></Link></div>
+            <div className="hero-actions"><Link className="button button-primary" to="/projects">Explore my work <span aria-hidden="true">↓</span></Link><Link className="button button-secondary" to="/learning">Learning path <span aria-hidden="true">↗</span></Link><Link className="text-link" to="/about">A little about me <span aria-hidden="true">↘</span></Link></div>
             <p className="hero-footnote"><span className="tiny-star">✳</span> A work in progress, by design.</p>
           </div>
         </div>
-        <Link className="hero-feature" to="/#projects" aria-label="View featured project: Treasure hunt AI video">
+        <Link className="hero-feature" to="/projects" aria-label="View featured project: Treasure hunt AI video">
           <div className="hero-feature-art"><span className="feature-index">01 — CREATIVE PROJECT</span><div className="feature-orbit"><span>TH</span></div><span className="feature-state">IN PROGRESS <b>↗</b></span></div>
           <div className="hero-feature-caption"><span>FEATURED / 01</span><span>VIDEO · STORY</span></div>
           <strong>Treasure hunt<br /><em>AI video</em></strong>
@@ -53,7 +53,7 @@ export default function Home() {
         <div className="section-wrap">
           <div className="section-heading"><div><p className="eyebrow section-number">03 / PROJECT LOG</p><h2>Making things<br /><span className="serif-accent">take shape.</span></h2></div><p className="heading-note">The first project is underway.<br />More will follow.</p></div>
           <article className="project-card">
-            <div className="project-visual"><video className="project-video" controls playsInline preload="metadata" aria-label="Treasure hunt AI video"><source src="./assets/treasure-hunt-ai-video.mp4" type="video/mp4" />Your browser does not support embedded video. <a href="./assets/treasure-hunt-ai-video.mp4">Download the video</a>.</video><div className="project-stamp">PERSONAL<br />CREATIVE WORK</div></div>
+            <div className="project-visual"><video className="project-video" controls playsInline preload="metadata" aria-label="Treasure hunt AI video"><source src="/assets/treasure-hunt-ai-video.mp4" type="video/mp4" />Your browser does not support embedded video. <a href="/assets/treasure-hunt-ai-video.mp4">Download the video</a>.</video><div className="project-stamp">PERSONAL<br />CREATIVE WORK</div></div>
             <div className="project-details"><div className="project-meta"><span>CREATIVE PROJECT</span><span className="project-status"><span className="status-dot"></span> IN PROGRESS</span></div><h3>Treasure hunt<br /><span className="serif-accent">AI video</span></h3><p>A treasure hunt story brought to life as a video. Watch the current cut here; the project can grow with notes on the story, process, and next version.</p><div className="project-fields"><div><span>FORMAT</span><strong>Video / story</strong></div><div><span>MY ROLE</span><strong>To be documented</strong></div></div><div className="project-bottom"><span>Reflection comes with the next draft.</span><span className="project-arrow" aria-hidden="true">↗</span></div></div>
           </article>
           <p className="project-caption"><span className="tiny-star">✳</span> No tools, roles, or outcomes assumed. I’ll add them when they’re confirmed.</p>

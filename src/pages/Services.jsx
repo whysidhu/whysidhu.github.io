@@ -8,7 +8,7 @@ export default function Services() {
           <p className="eyebrow"><span className="status-dot"></span> IDEAS, BUILT WITH CARE</p>
           <h1 id="services-title">Practical help for<br /><span className="serif-accent">your next idea.</span></h1>
           <p className="services-intro">From useful AI tools to visual stories, explore services for turning a project idea into something people can use or see.</p>
-          <Link className="button button-primary services-jump" to="/services#offerings">Explore services <span aria-hidden="true">↓</span></Link>
+          <Link className="button button-primary services-jump" to="/services/offerings">Explore services <span aria-hidden="true">↓</span></Link>
         </div>
         <aside className="services-overview glass-card" aria-label="Services overview">
           <span className="services-overview-kicker">FOUR WAYS TO BUILD</span>
@@ -29,7 +29,7 @@ export default function Services() {
           <article className="service-card glass-card"><span className="service-number">04</span><span className="service-icon" aria-hidden="true">◉</span><p className="service-label">GENERATIVE · MEDIA</p><h3>AI photos &amp; videos</h3><p>I create promotional visuals and short-form video content to help creators, businesses, and individuals present their ideas clearly and catch viewers’ attention. Services can include custom YouTube thumbnails and Instagram Reels, planned around your content and audience.</p><p>For thumbnails, I can help develop a visual concept, arrange the main image and text, and create a design that fits the video topic. For Reels, I can shape an idea into a short video concept with an opening hook, a simple scene sequence, on-screen text, and a closing call to action. I can also create AI-assisted ad visuals and other campaign content from a project brief.</p><span className="service-tag">IMAGINE · CREATE</span></article>
         </div>
         <p className="services-pricing-note"><span className="note-icon" aria-hidden="true">i</span><span><strong>Project-based pricing:</strong> Each quote depends on the details, complexity, and amount of work. Share what you’re trying to make to discuss the scope.</span></p>
-        <div className="services-process"><p>Every project starts with a conversation about your idea, audience, goals, preferred style, platform, and requirements. You don’t need every detail figured out—we can refine the plan together, then shape a solution around your project.</p><p><strong>Interested in working together?</strong> <Link className="text-link" to="/services#contact-us">Get in touch to discuss your idea <span aria-hidden="true">↗</span></Link></p></div>
+        <div className="services-process"><p>Every project starts with a conversation about your idea, audience, goals, preferred style, platform, and requirements. You don’t need every detail figured out—we can refine the plan together, then shape a solution around your project.</p><p><strong>Interested in working together?</strong> <Link className="text-link" to="/services/contact-us">Get in touch to discuss your idea <span aria-hidden="true">↗</span></Link></p></div>
       </section>
 
       <section className="services-contact glass-card" id="contact-us" aria-labelledby="contact-title">

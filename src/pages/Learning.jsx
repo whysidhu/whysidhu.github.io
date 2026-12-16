@@ -10,7 +10,7 @@ export default function Learning() {
           <p className="eyebrow"><span className="status-dot"></span> A FLEXIBLE PLAN · BUILT TO GROW</p>
           <h1 id="learning-title">A learning curve,<br /><span className="serif-accent">built step by step.</span></h1>
           <p className="learning-intro" id="learning-intro">{data.pageIntro}</p>
-          <Link className="button button-primary learning-jump" to="/learning#timeline">Explore the timeline <span aria-hidden="true">↓</span></Link>
+          <Link className="button button-primary learning-jump" to="/learning/timeline">Explore the timeline <span aria-hidden="true">↓</span></Link>
         </div>
         <aside className="learning-overview glass-card" aria-label="Learning timeline overview">
           <div className="overview-heading"><span>THE LEARNING CURVE</span><span id="stage-count">{String(data.stages.length).padStart(2, '0')} STAGES</span></div>
@@ -32,7 +32,7 @@ export default function Learning() {
       <aside className="learning-principle glass-card">
         <span className="principle-mark" aria-hidden="true">↗</span>
         <div><p className="eyebrow">A CHECKPOINT, NOT A FINISH LINE</p><h2>Understand it well enough to explain it, repeat it, and build something small with it.</h2></div>
-        <Link className="text-link" to="/#projects">See the project log <span aria-hidden="true">↗</span></Link>
+        <Link className="text-link" to="/projects">See the project log <span aria-hidden="true">↗</span></Link>
       </aside>
       
     </main>);
