@@ -1,6 +1,7 @@
+import { Link } from 'react-router-dom';
 
 export default function Home() {
-  return (<main id="main">
+  return (<main id="main" tabIndex={-1}>
       <section className="hero section-wrap" id="top" aria-labelledby="hero-title">
         <div className="hero-copy">
           <div className="hero-intro-panel">
@@ -9,16 +10,16 @@ export default function Home() {
           </div>
           <h1 id="hero-title">Curious by<br /><span className="serif-accent">nature.</span> Building<br />my next chapter.</h1>
           <div className="hero-outro">
-            <div className="hero-actions"><a className="button button-primary" href="#projects">Explore my work <span aria-hidden="true">↓</span></a><a className="button button-secondary" href="./learning.html">Learning path <span aria-hidden="true">↗</span></a><a className="text-link" href="#about">A little about me <span aria-hidden="true">↘</span></a></div>
+            <div className="hero-actions"><Link className="button button-primary" to="/#projects">Explore my work <span aria-hidden="true">↓</span></Link><Link className="button button-secondary" to="/learning">Learning path <span aria-hidden="true">↗</span></Link><Link className="text-link" to="/#about">A little about me <span aria-hidden="true">↘</span></Link></div>
             <p className="hero-footnote"><span className="tiny-star">✳</span> A work in progress, by design.</p>
           </div>
         </div>
-        <a className="hero-feature" href="#projects" aria-label="View featured project: Treasure hunt AI video">
+        <Link className="hero-feature" to="/#projects" aria-label="View featured project: Treasure hunt AI video">
           <div className="hero-feature-art"><span className="feature-index">01 — CREATIVE PROJECT</span><div className="feature-orbit"><span>TH</span></div><span className="feature-state">IN PROGRESS <b>↗</b></span></div>
           <div className="hero-feature-caption"><span>FEATURED / 01</span><span>VIDEO · STORY</span></div>
           <strong>Treasure hunt<br /><em>AI video</em></strong>
           <span className="feature-link">VIEW PROJECT <span aria-hidden="true">↗</span></span>
-        </a>
+        </Link>
         <div className="hero-image" role="img" aria-label="Atmospheric fixed image for the hero section"></div>
         <div className="hero-image-veil" aria-hidden="true"></div>
         <span className="hero-image-corner hero-image-corner-tl" aria-hidden="true"></span>

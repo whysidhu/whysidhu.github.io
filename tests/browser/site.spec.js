@@ -2,11 +2,11 @@ import { test, expect } from '@playwright/test';
 test('all existing pages render without errors or horizontal overflow', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  for (const path of ['/', '/index.html', '/learning.html', '/services.html']) {
+  for (const path of ['/', '/index.html', '/#/learning', '/#/services']) {
     await page.goto(path);
     await expect(page.locator('main h1')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    if (path === '/learning.html') {
+    if (path === '/#/learning') {
       await expect(page.locator('.learning-timeline-item')).toHaveCount(7);
       await expect(page.locator('.curve-node')).toHaveCount(7);
     }
@@ -19,7 +19,7 @@ test('navigation and theme persist across page loads', async ({ page }, testInfo
   await page.getByRole('button', { name: 'Switch to light theme' }).click();
   await expect(page.locator('html')).toHaveClass(/theme-light/);
   await page.locator('.site-nav').getByRole('link', { name: 'Learning path' }).click();
-  await expect(page).toHaveURL(/learning.html$/);
+  await expect(page).toHaveURL(/#\/learning$/);
   await expect(page.locator('html')).toHaveClass(/theme-light/);
   await expect(page.locator('.menu-toggle')).toHaveAttribute('aria-expanded', 'false');
 });
@@ -39,7 +39,7 @@ test('chat preserves API contract and safe links', async ({ page }) => {
 });
 test('chat failure permits retry and displays request reference', async ({ page }) => {
   await page.route('**/chat', route => route.fulfill({ status: 503, headers: { 'X-Request-ID': 'test123', 'Access-Control-Expose-Headers': 'X-Request-ID' }, json: { detail: 'Unavailable' } }));
-  await page.goto('/services.html');
+  await page.goto('/#/services');
   await page.getByRole('button', { name: /Ask about services/ }).click();
   await page.getByRole('textbox').fill('Hello');
   await page.getByRole('button', { name: 'Send question' }).click();
@@ -70,4 +70,23 @@ test('SIDHU startup is visible through its ancestors and completes', async ({ pa
   await expect(page.locator('html')).toHaveClass(/intro-done/, { timeout: 12000 });
   await expect(page.locator('main')).toHaveCSS('opacity', '1');
   await expect(page.locator('.intro-screen')).toBeHidden();
+});
+
+test('React routes support refresh, back, and section links without reloading', async ({ page }, testInfo) => {
+  await page.goto('/#/learning');
+  await page.reload();
+  await expect(page).toHaveTitle('Learning Path — Siddharth');
+  await page.evaluate(() => { window.routeTestMarker = 'same-document'; });
+  if (testInfo.project.name === 'mobile') await page.getByRole('button', { name: 'Open navigation' }).click();
+  await page.locator('.site-nav').getByRole('link', { name: 'Services', exact: true }).click();
+  await expect(page).toHaveURL(/#\/services$/);
+  await expect(page).toHaveTitle('Services — Siddharth');
+  expect(await page.evaluate(() => window.routeTestMarker)).toBe('same-document');
+  await page.goBack();
+  await expect(page).toHaveTitle('Learning Path — Siddharth');
+  await page.getByRole('link', { name: /See the project log/ }).click();
+  await expect(page).toHaveURL(/#\/#projects$/);
+  await expect(page.locator('#projects')).toBeInViewport();
+  await expect(page.locator('html')).not.toHaveClass(/intro-pending/);
+  expect(await page.evaluate(() => window.routeTestMarker)).toBe('same-document');
 });

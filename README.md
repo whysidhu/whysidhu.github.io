@@ -34,7 +34,7 @@ GitHub Pages supports this app: Vite produces static HTML, JavaScript, CSS, and 
 
 In **Settings → Pages**, select **GitHub Actions** as the source. Optionally set the repository Actions variable `VITE_ASSISTANT_API_URL` to override the Railway URL at build time. `public/CNAME` preserves `whysidhu.me`; change or remove it if deploying without that custom domain.
 
-The entry points `/`, `/index.html`, `/learning.html`, and `/services.html` retain existing links and support direct visits and refreshes without an SPA fallback. Relative asset paths support repository subpaths. GitHub Pages serves the frontend only; the Python API remains on Railway. A future CopilotKit integration will need a compatible backend/runtime.
+One `index.html` loads the React app. React Router handles `/#/`, `/#/learning`, and `/#/services`, including direct visits, refreshes, and browser back/forward on GitHub Pages. The old `/learning.html` and `/services.html` URLs are removed; update bookmarks to the new hash routes. Relative asset paths support repository subpaths. GitHub Pages serves the frontend only; the Python API remains on Railway. A future CopilotKit integration will need a compatible backend/runtime.
 
 ## Edit the site
 
@@ -46,4 +46,4 @@ The entry points `/`, `/index.html`, `/learning.html`, and `/services.html` reta
 - `public/learning.json`: editable learning milestones, also published at `/learning.json` for the Python agent. Rebuild after edits.
 - `public/assets/`: published video and other static assets.
 
-The chat continues to POST `{ "question": "..." }` to `/chat` and read `{ "answer": "..." }`. Conversation exists only in React memory and resets when navigating or reloading. The backend’s separate email follow-up feature is not added by this migration.
+The chat continues to POST `{ "question": "..." }` to `/chat` and read `{ "answer": "..." }`. Conversation exists only in React memory, persists across React page navigation, and resets on reload. The backend’s separate email follow-up feature is not added by this migration.

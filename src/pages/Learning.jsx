@@ -1,15 +1,16 @@
+import { Link } from 'react-router-dom';
 import { LearningCurve, LearningStage } from '../components/LearningTimeline';
 import data from '../../public/learning.json';
 
 export default function Learning() {
-  return (<main className="learning-main section-wrap" id="main">
-      <p className="learning-breadcrumb"><a href="./index.html">HOME</a><span aria-hidden="true">/</span> LEARNING PATH</p>
+  return (<main className="learning-main section-wrap" id="main" tabIndex={-1}>
+      <p className="learning-breadcrumb"><Link to="/">HOME</Link><span aria-hidden="true">/</span> LEARNING PATH</p>
       <section className="learning-hero" aria-labelledby="learning-title">
         <div className="learning-heading">
           <p className="eyebrow"><span className="status-dot"></span> A FLEXIBLE PLAN · BUILT TO GROW</p>
           <h1 id="learning-title">A learning curve,<br /><span className="serif-accent">built step by step.</span></h1>
           <p className="learning-intro" id="learning-intro">{data.pageIntro}</p>
-          <a className="button button-primary learning-jump" href="#timeline">Explore the timeline <span aria-hidden="true">↓</span></a>
+          <Link className="button button-primary learning-jump" to="/learning#timeline">Explore the timeline <span aria-hidden="true">↓</span></Link>
         </div>
         <aside className="learning-overview glass-card" aria-label="Learning timeline overview">
           <div className="overview-heading"><span>THE LEARNING CURVE</span><span id="stage-count">{String(data.stages.length).padStart(2, '0')} STAGES</span></div>
@@ -31,7 +32,7 @@ export default function Learning() {
       <aside className="learning-principle glass-card">
         <span className="principle-mark" aria-hidden="true">↗</span>
         <div><p className="eyebrow">A CHECKPOINT, NOT A FINISH LINE</p><h2>Understand it well enough to explain it, repeat it, and build something small with it.</h2></div>
-        <a className="text-link" href="./index.html#projects">See the project log <span aria-hidden="true">↗</span></a>
+        <Link className="text-link" to="/#projects">See the project log <span aria-hidden="true">↗</span></Link>
       </aside>
       
     </main>);

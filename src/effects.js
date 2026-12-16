@@ -147,9 +147,9 @@ if (revealTargets.length) {
   }
 }
 
-const navLinks = [...document.querySelectorAll('.site-nav a[href^="#"]')];
+const navLinks = [...document.querySelectorAll('.site-nav a[data-section]')];
 const observedSections = navLinks
-  .map((link) => document.querySelector(link.getAttribute('href')))
+  .map((link) => document.getElementById(link.dataset.section))
   .filter(Boolean);
 let scrollFrame = 0;
 
@@ -162,7 +162,7 @@ const updateScrollState = () => {
     .at(-1);
 
   navLinks.forEach((link) => {
-    const isActive = currentSection && link.getAttribute('href') === `#${currentSection.id}`;
+    const isActive = currentSection && link.dataset.section === currentSection.id;
     if (isActive) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
   });
@@ -201,5 +201,7 @@ return () => {
  cleanups.forEach(cleanup => cleanup());
  cancelAnimationFrame(scrollFrame);
  document.body.classList.remove('has-reveals');
+ document.documentElement.classList.remove('intro-pending', 'intro-fading');
+ document.documentElement.style.removeProperty('--intro-progress');
 };
 }
