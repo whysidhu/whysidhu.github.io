@@ -17,7 +17,7 @@ export default function Assistant({ page }) {
   const [pending, setPending] = useState(false);
   const [followUp, setFollowUp] = useState(null);
   const delivery = useRef(null);
-  const [messages, setMessages] = useState([{ role: 'assistant', text: page === 'services' ? 'Hi! Ask about custom AI agents, websites, deployment, or AI-assisted media.' : 'Hi! Ask me about my interests, projects, or learning plan.' }]);
+  const [messages, setMessages] = useState([{ role: 'assistant', text: page === 'services' ? 'Hi! Ask about custom AI agents, websites, deployment, or AI-assisted media.' : 'Hi! Curious about what I’m building or learning? Ask me about my projects, interests, or learning journey.' }]);
   const input = useRef(null), toggle = useRef(null), conversation = useRef(null), request = useRef(null);
   const title = page === 'services' ? 'Ask about services' : page === 'learning' ? 'Ask about Sidhu' : 'Ask about me';
   const close = () => { setOpen(false); toggle.current?.focus(); };
