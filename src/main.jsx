@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Home from './pages/Home';
@@ -29,6 +29,27 @@ function App() {
   const location = useLocation();
   const { page = 'home', section } = routeDetails[location.pathname] || {};
   const firstVisit = useRef(true);
+  const previousPage = useRef(null);
+  useLayoutEffect(() => {
+    const changedPage = previousPage.current !== page;
+    previousPage.current = page;
+    const scrollToDestination = () => {
+      const target = document.getElementById(section);
+      if (target) {
+        target.scrollIntoView(changedPage ? { behavior: 'instant' } : undefined);
+        if (target.id === 'main') target.focus({ preventScroll: true });
+      } else window.scrollTo({ top: 0, behavior: 'instant' });
+    };
+    // Position a newly mounted page before its scroll tracker and first paint.
+    if (changedPage) {
+      document.body.className = page === 'home' ? '' : `${page}-page`;
+      scrollToDestination();
+      return;
+    }
+    const frame = requestAnimationFrame(scrollToDestination);
+    return () => cancelAnimationFrame(frame);
+  }, [location, page, section]);
+
   useLayoutEffect(() => {
     document.body.className = page === 'home' ? '' : `${page}-page`;
     document.title = metadata[page][0];
@@ -40,16 +61,6 @@ function App() {
     firstVisit.current = false;
     return initializeEffects();
   }, [page]);
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      const target = document.getElementById(section);
-      if (target) {
-        target.scrollIntoView();
-        if (target.id === 'main') target.focus({ preventScroll: true });
-      } else window.scrollTo({ top: 0, behavior: 'instant' });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [location]);
   return <>
     <button className="skip-link" onClick={() => {
       const main = document.getElementById('main');

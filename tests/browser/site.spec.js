@@ -184,3 +184,34 @@ test('page navigation clears the previous home section indicator', async ({ page
   await expect(nav.locator('a[aria-current]')).toHaveCount(1);
   await expect(nav.getByRole('link', { name: 'Services', exact: true })).toHaveAttribute('aria-current', 'page');
 });
+
+test('cross-page section navigation does not sweep through other indicators', async ({ page }, testInfo) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  for (const source of ['/learning', '/services']) {
+    await page.goto(source);
+    if (testInfo.project.name === 'mobile') await page.getByRole('button', { name: 'Open navigation' }).click();
+    await page.evaluate(() => {
+      window.activeSections = [];
+      window.activeObserver = new MutationObserver(records => {
+        for (const record of records) {
+          if (record.target.getAttribute('aria-current') === 'location') {
+            window.activeSections.push(record.target.textContent);
+          }
+        }
+      });
+      window.activeObserver.observe(document.querySelector('.site-nav'), { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
+    });
+    await page.locator('.site-nav').getByRole('link', { name: 'Direction', exact: true }).click();
+    await expect(page).toHaveURL(/\/direction$/);
+    await expect(page.locator('.site-nav a[aria-current="location"]')).toHaveText('Direction');
+    await expect(page.locator('#direction')).toBeInViewport();
+    // Observe long enough to catch the previous smooth-scroll traversal.
+    await page.waitForTimeout(1000);
+    const sections = await page.evaluate(() => {
+      window.activeObserver.disconnect();
+      return window.activeSections;
+    });
+    expect(sections.length).toBeGreaterThan(0);
+    expect([...new Set(sections)]).toEqual(['Direction']);
+  }
+});
