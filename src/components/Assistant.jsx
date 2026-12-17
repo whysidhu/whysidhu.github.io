@@ -75,7 +75,6 @@ export default function Assistant({ page }) {
     <button ref={toggle} className="assistant-toggle" type="button" aria-expanded={open} aria-controls="assistant-panel" onClick={() => open ? close() : setOpen(true)}><span className="assistant-toggle-dot" aria-hidden="true" />{title}<span className="assistant-toggle-arrow" aria-hidden="true">↗</span></button>
     <section className="assistant-panel" id="assistant-panel" role="dialog" aria-labelledby="assistant-title" hidden={!open}>
       <header className="assistant-header"><div><p className="assistant-kicker">PORTFOLIO GUIDE</p><h2 id="assistant-title">{title}</h2></div><button className="assistant-close" type="button" aria-label="Close assistant" onClick={close}>×</button></header>
-      <p className="assistant-disclosure">This AI guide answers from the public portfolio. Questions are sent to the agent backend and OpenAI to generate a reply. Don’t share private information; this site doesn’t save chat history.</p>
       <ol ref={conversation} className="assistant-messages" aria-label="Conversation" aria-live="polite" aria-busy={pending}>
         {messages.map((message, index) => <li key={index} className={`assistant-message ${message.role === 'user' ? 'assistant-question' : 'assistant-answer'}`}>{message.role === 'user' ? message.text : <Answer text={message.text} />}</li>)}
         {pending && <li className="assistant-message assistant-answer">{followUp ? 'Sending your question…' : 'Checking the portfolio…'}</li>}
