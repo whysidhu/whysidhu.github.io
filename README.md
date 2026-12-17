@@ -50,4 +50,4 @@ GitHub Pages serves the frontend only; the Python API remains on Railway. A futu
 - `public/learning.json`: editable learning milestones, also published at `/learning.json` for the Python agent. Rebuild after edits.
 - `public/assets/`: published video and other static assets.
 
-The chat continues to POST `{ "question": "..." }` to `/chat` and read `{ "answer": "..." }`. Conversation exists only in React memory, persists across React page navigation, and resets on reload. The backend’s separate email follow-up feature is not added by this migration.
+The chat POSTs `{ "question": "..." }` to `/chat` and reads `answer` and `needs_email`. When an answer needs follow-up, the next submission sends the original question, visitor email, and a UUID idempotency key to `/follow-up`. Failed sends retain the question and reuse the key when retrying the same email. Conversation and pending follow-up exist only in React memory, persist across React page navigation, and reset on reload.

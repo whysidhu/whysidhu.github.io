@@ -116,3 +116,47 @@ test('section URLs have no hashes and support direct visits and legacy links', a
   await expect(page).toHaveURL(/\/about$/);
   await expect(page.locator('#about')).toBeInViewport();
 });
+
+test('unknown answer sends original question and email and safely retries', async ({ page }) => {
+  let chats = 0;
+  const deliveries = [];
+  await page.route('**/chat', async route => {
+    chats++;
+    await route.fulfill({ json: { answer: 'What is your email address so I can follow up?', needs_email: true } });
+  });
+  await page.route('**/follow-up', async route => {
+    deliveries.push(route.request().postDataJSON());
+    await route.fulfill(deliveries.length === 1
+      ? { status: 502, headers: { 'X-Request-ID': 'email123', 'Access-Control-Expose-Headers': 'X-Request-ID' }, json: { detail: 'Failed' } }
+      : { json: { message: 'Your question was sent to Siddharth.' } });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: /Ask about me/ }).click();
+  await page.getByRole('textbox').fill('what is you college');
+  await page.getByRole('button', { name: 'Send question', exact: true }).click();
+  await expect(page.getByRole('textbox')).toHaveAttribute('type', 'email');
+  await page.getByRole('textbox').fill('info@lexiot.com');
+  await page.getByRole('button', { name: 'Send follow-up' }).click();
+  await expect(page.getByText(/Reference: email123/)).toBeVisible();
+  await expect(page.getByRole('textbox')).toHaveValue('info@lexiot.com');
+  await page.getByRole('button', { name: 'Send follow-up' }).click();
+  await expect(page.getByText('Your question was sent to Siddharth.')).toBeVisible();
+  expect(chats).toBe(1);
+  expect(deliveries).toHaveLength(2);
+  expect(deliveries[0]).toEqual({
+    question: 'what is you college', email: 'info@lexiot.com',
+    idempotency_key: expect.stringMatching(/^[0-9a-f-]{36}$/),
+  });
+  expect(deliveries[1]).toEqual(deliveries[0]);
+  await expect(page.getByRole('textbox')).toHaveAttribute('type', 'text');
+});
+
+test('visitor can cancel email follow-up', async ({ page }) => {
+  await page.route('**/chat', route => route.fulfill({ json: { answer: 'Please share your email.', needs_email: true } }));
+  await page.goto('/');
+  await page.getByRole('button', { name: /Ask about me/ }).click();
+  await page.getByRole('textbox').fill('Unknown question');
+  await page.getByRole('button', { name: 'Send question', exact: true }).click();
+  await page.getByRole('button', { name: 'Ask another question', exact: true }).click();
+  await expect(page.getByRole('textbox')).toHaveAttribute('type', 'text');
+});

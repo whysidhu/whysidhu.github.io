@@ -12,7 +12,7 @@ test('preserves the Python agent request and answer contract', async () => {
       return Response.json({ answer: 'Python foundations' });
     },
   });
-  assert.equal(answer, 'Python foundations');
+  assert.deepEqual(answer, { answer: 'Python foundations', needsEmail: false });
 });
 
 test('preserves request IDs without exposing backend error details', async () => {
