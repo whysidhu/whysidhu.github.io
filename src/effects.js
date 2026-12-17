@@ -200,6 +200,9 @@ return () => {
  timers.forEach(clearTimeout);
  cleanups.forEach(cleanup => cleanup());
  cancelAnimationFrame(scrollFrame);
+ navLinks.forEach(link => {
+   if (link.getAttribute('aria-current') === 'location') link.removeAttribute('aria-current');
+ });
  document.body.classList.remove('has-reveals');
  document.documentElement.classList.remove('intro-pending', 'intro-fading');
  document.documentElement.style.removeProperty('--intro-progress');

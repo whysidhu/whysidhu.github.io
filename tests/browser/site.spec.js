@@ -160,3 +160,27 @@ test('visitor can cancel email follow-up', async ({ page }) => {
   await page.getByRole('button', { name: 'Ask another question', exact: true }).click();
   await expect(page.getByRole('textbox')).toHaveAttribute('type', 'text');
 });
+
+test('page navigation clears the previous home section indicator', async ({ page }, testInfo) => {
+  const nav = page.locator('.site-nav');
+  const section = testInfo.project.name === 'mobile' ? 'About' : 'Direction';
+  const openNav = async () => {
+    if (testInfo.project.name === 'mobile') await page.getByRole('button', { name: 'Open navigation' }).click();
+  };
+  await page.goto('/' + section.toLowerCase());
+  await page.locator('#' + section.toLowerCase()).evaluate(el => window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - 100, behavior: 'instant' }));
+  await openNav();
+  await expect(nav.getByRole('link', { name: section, exact: true })).toHaveAttribute('aria-current', 'location');
+  await nav.getByRole('link', { name: 'Learning path', exact: true }).click();
+  await openNav();
+  await expect(nav.locator('a[aria-current]')).toHaveCount(1);
+  await expect(nav.getByRole('link', { name: 'Learning path', exact: true })).toHaveAttribute('aria-current', 'page');
+  await nav.getByRole('link', { name: section, exact: true }).click();
+  await page.locator('#' + section.toLowerCase()).evaluate(el => window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - 100, behavior: 'instant' }));
+  await openNav();
+  await expect(nav.getByRole('link', { name: section, exact: true })).toHaveAttribute('aria-current', 'location');
+  await nav.getByRole('link', { name: 'Services', exact: true }).click();
+  await openNav();
+  await expect(nav.locator('a[aria-current]')).toHaveCount(1);
+  await expect(nav.getByRole('link', { name: 'Services', exact: true })).toHaveAttribute('aria-current', 'page');
+});
