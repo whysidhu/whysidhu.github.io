@@ -135,6 +135,8 @@ function ChatInner({ page }) {
       : 'Hi! Curious about what I’m building or learning? Ask me about my projects, interests, or learning journey.',
     // Empty on purpose: suppresses CopilotKit's stock disclaimer text.
     chatDisclaimerText: '',
+    // Fixed string so the scroll-to-bottom control has a stable selector.
+    chatScrollToBottomLabel: 'Scroll to bottom',
   };
 
   return <aside className="portfolio-assistant" aria-label="Portfolio Q and A">

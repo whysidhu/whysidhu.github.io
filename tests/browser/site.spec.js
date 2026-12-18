@@ -10,6 +10,9 @@ test('all existing pages render without errors or horizontal overflow', async ({
       await expect(page.locator('.learning-timeline-item')).toHaveCount(7);
       await expect(page.locator('.curve-node')).toHaveCount(7);
     }
+    if (path === '/' || path === '/index.html') {
+      await expect(page.locator('iframe[src*="youtube-nocookie.com/embed/gPYyy37RvVI"]')).toHaveCount(1);
+    }
   }
   expect(errors).toEqual([]);
 });
@@ -64,11 +67,8 @@ test('chat surface probes the CopilotKit runtime and degrades gracefully when it
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toBeHidden();
 });
-test('published data and video remain available', async ({ request }) => {
+test('published learning data remains available', async ({ request }) => {
   expect((await (await request.get('/learning.json')).json()).stages).toHaveLength(7);
-  const video = await request.get('/assets/treasure-hunt-ai-video.mp4', { headers: { Range: 'bytes=0-100' } });
-  expect(video.ok()).toBe(true);
-  expect(video.headers()['content-type']).toContain('video/mp4');
 });
 
 test('SIDHU startup is visible through its ancestors and completes', async ({ page }) => {

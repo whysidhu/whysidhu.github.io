@@ -99,6 +99,12 @@ body{transition:background-color .35s ease,color .35s ease}.hero h1,.intro-grid 
 /* CopilotChat's unclassed root must fill the panel and lay out as a column
    so its message area grows and the composer stays docked at the bottom. */
 .assistant-copilot>:first-child{flex:1;min-height:0;display:flex;flex-direction:column}
+/* Scroll-to-bottom control ships as dark-gray icon on transparent; give it
+   a visible pill + icon color on both themes. */
+.assistant-copilot button[aria-label="Scroll to bottom"]{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.08)}
+.assistant-copilot button[aria-label="Scroll to bottom"] svg{color:var(--faint)}
+.assistant-copilot button[aria-label="Scroll to bottom"]:hover svg{color:var(--text)}
+html.theme-light .assistant-copilot button[aria-label="Scroll to bottom"]{background:#ffffff}
 /* Docked between the message area and the composer; AssistantWidget moves
    the node into that slot once the chat mounts. */
 .assistant-suggestions{margin:6px 0;flex:0 0 auto}
