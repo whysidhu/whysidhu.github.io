@@ -1,0 +1,64 @@
+/* CopilotKit v2 chat theme.
+ *
+ * Everything in this file overrides CopilotKit's own UI (cpk:* utilities,
+ * [data-copilotkit] tokens, .copilotKit* classes) and is scoped under
+ * .assistant-copilot so nothing leaks into the rest of the site. Site-owned
+ * widget chrome (panel, toggle, follow-up pill) lives in portfolio.css.
+ *
+ * CopilotKit v2 reads shadcn-style CSS tokens on [data-copilotkit]; the
+ * overrides below re-point them at the site palette so the chat matches the
+ * panel in both themes (the site vars flip with html.theme-light).
+ */
+
+/* Token remap: base surfaces and text. */
+.assistant-copilot,.assistant-copilot [data-copilotkit]{--cpk-font-sans:var(--sans);--cpk-font-mono:var(--mono);--background:transparent;--foreground:var(--text);--card:transparent;--card-foreground:var(--text);--popover:var(--bg2);--popover-foreground:var(--text);--primary:var(--blue);--primary-foreground:#0c1930;--secondary:var(--panel);--secondary-foreground:var(--text);--muted:var(--panel);--muted-foreground:var(--faint);--accent:#4c8fff24;--accent-foreground:var(--text);--border:var(--line);--input:var(--line);--ring:var(--blue);--sidebar:var(--bg2);--sidebar-foreground:var(--text);--sidebar-border:var(--line);--sidebar-accent:#4c8fff24;--sidebar-accent-foreground:var(--text)}
+
+/* Hardcoded palette utilities CopilotKit ships; remapped to site tokens. */
+/* Composer surface: a touch lighter than the chat background in dark, plain
+   white (like the old widget's input) in light. */
+.assistant-copilot .cpk\:bg-white{background-color:rgba(255,255,255,.08)}
+html.theme-light .assistant-copilot .cpk\:bg-white{background-color:#ffffff;border:1px solid var(--line)}
+/* Welcome hero text: calmer size than CopilotKit's text-xl/2xl defaults. */
+.assistant-copilot .cpk\:text-xl,.assistant-copilot .cpk\:sm\:text-2xl{font-size:1rem;line-height:1.6}
+.assistant-copilot .cpk\:hover\:bg-\[\#f8f8f8\]:hover{background-color:var(--panel)}
+.assistant-copilot .cpk\:hover\:text-\[\#333333\]:hover{color:var(--text)}
+.assistant-copilot .cpk\:placeholder\:text-\[\#00000077\]::placeholder{color:var(--faint)}
+.assistant-copilot .cpk\:text-\[\#444444\]{color:var(--muted)}
+.assistant-copilot .cpk\:disabled\:bg-\[\#00000014\]{background-color:var(--panel)}
+/* The send button ships as bg-black/text-white; use the site's blue accent. */
+.assistant-copilot button.cpk\:bg-black{background-color:var(--blue);color:var(--primary-foreground)}
+.assistant-copilot button.cpk\:bg-black:hover{background-color:var(--periwinkle)}
+.assistant-copilot .cpk\:disabled\:text-\[rgb\(13\,13\,13\)\]{color:var(--faint)}
+.assistant-copilot .cpk\:disabled\:hover\:text-\[\#444444\]:hover{color:var(--muted)}
+
+/* Message ink: force site contrast on both message kinds regardless of which
+   internal CopilotKit token a bubble picks up (links keep their accent color). */
+.assistant-copilot .copilotKitAssistantMessage,.assistant-copilot .copilotKitUserMessage{color:var(--text)}
+.assistant-copilot .copilotKitAssistantMessage *:not(a),.assistant-copilot .copilotKitUserMessage *:not(a){color:inherit}
+
+/* Answer text sits on the same surface as the question bubble and the
+   confirmation pill; paragraph margins zeroed for equal top/bottom space. */
+.assistant-copilot .copilotKitAssistantMessage>div:not(:has(button)):has(p){background:var(--panel);border-radius:16px;padding:10px 14px}
+.assistant-copilot [class*="bg-muted"] p{margin:0}
+.assistant-copilot [class*="bg-muted"] p+p{margin-top:8px}
+.assistant-copilot .copilotKitAssistantMessage p{margin:0}
+.assistant-copilot .copilotKitAssistantMessage p+p{margin-top:8px}
+
+/* Empty layout divs CopilotKit leaves behind occupy space; drop them. */
+.assistant-copilot p:empty{display:none}
+.assistant-panel div:empty{display:none}
+
+/* Compact single-row composer: + left, input flexible, send flush right.
+   display:contents flattens CopilotKit's grid wrappers into one flex row;
+   the pill itself is inset via --chat-pad so inner padding matches the
+   message area on every side. */
+.assistant-copilot .copilotKitInput>div{display:flex;align-items:center;gap:6px;padding:4px 0}
+.assistant-copilot .copilotKitInput>div{padding-left:0;padding-right:0}
+.assistant-copilot [class~="cpk:px-4"]{padding-left:var(--chat-pad);padding-right:var(--chat-pad)}
+.assistant-copilot .copilotKitInput{margin-bottom:var(--chat-pad)}
+.assistant-copilot [class~="cpk:pb-4"],.assistant-copilot [class~="cpk:pb-3"],.assistant-copilot [class~="cpk:pb-2"]{padding-bottom:0}
+.assistant-copilot .copilotKitInput>div>[class*="col-start"]{display:contents}
+.assistant-copilot .copilotKitInput>div>:has(textarea){flex:1;min-width:0}
+.assistant-copilot .copilotKitInput [class*="mr-"]{margin-right:0}
+.assistant-copilot .copilotKitInput [class*="min-h-"]{min-height:0}
+.assistant-copilot textarea{padding:6px 14px}

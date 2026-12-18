@@ -85,11 +85,37 @@ body{transition:background-color .35s ease,color .35s ease}.hero h1,.intro-grid 
 .assistant-toggle{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 16px;border:1px solid #80b0ff75;border-radius:999px;background:rgba(8,15,27,.96);color:var(--text);font:500 12px var(--sans);box-shadow:0 12px 36px #0008;backdrop-filter:blur(16px);cursor:pointer;transition:transform .2s,border-color .2s,background .2s}
 .assistant-toggle:hover{transform:translateY(-2px);border-color:var(--blue);background:#17243b}.assistant-toggle:focus-visible,.assistant-panel button:focus-visible,.assistant-form input:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 .assistant-toggle-dot{width:8px;height:8px;border-radius:50%;background:var(--blue);box-shadow:0 0 12px #4387ff99}.assistant-toggle-arrow{margin-left:2px;color:var(--blue);font-size:15px}
-.assistant-panel{position:absolute;right:0;bottom:calc(100% + 12px);display:flex;flex-direction:column;width:min(380px,calc(100vw - 24px));height:min(590px,calc(100vh - 104px));height:min(590px,calc(100dvh - 104px));padding:17px;border:1px solid var(--line);border-radius:15px;background:rgba(9,15,27,.98);box-shadow:0 22px 70px #000a;backdrop-filter:blur(20px);overflow:hidden}
-.assistant-panel[hidden]{display:none}.assistant-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:1px solid var(--line)}.assistant-kicker{margin:0 0 3px;color:var(--blue);font:8px var(--mono);letter-spacing:1.4px}.assistant-header h2{margin:0;color:var(--text);font-size:18px;font-weight:500;letter-spacing:-.4px}.assistant-close{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--muted);font-size:23px;line-height:1;cursor:pointer}
+.assistant-panel{--chat-pad:16px;position:absolute;right:0;bottom:calc(100% + 12px);display:flex;flex-direction:column;width:min(380px,calc(100vw - 24px));height:min(590px,calc(100vh - 104px));height:min(590px,calc(100dvh - 104px));padding:var(--chat-pad) 0 0;border:1px solid var(--line);border-radius:15px;background:rgba(9,15,27,.98);box-shadow:0 22px 70px #000a;backdrop-filter:blur(20px);overflow:hidden}
+.assistant-panel[hidden]{display:none}.assistant-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 var(--chat-pad) 12px;border-bottom:1px solid var(--line)}
+.assistant-kicker{margin:0 0 3px;color:var(--blue);font:8px var(--mono);letter-spacing:1.4px}.assistant-header h2{margin:0;color:var(--text);font-size:18px;font-weight:500;letter-spacing:-.4px}.assistant-close{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--muted);font-size:23px;line-height:1;cursor:pointer}
 .assistant-disclosure{margin:11px 0;color:var(--muted);font-size:10px;line-height:1.6}.assistant-messages{display:flex;flex:1;flex-direction:column;gap:9px;min-height:90px;margin:0;padding:0 3px 4px 0;overflow:auto;list-style:none;overscroll-behavior:contain}.assistant-message{max-width:92%;padding:10px 12px;border:1px solid var(--line);border-radius:11px;color:var(--text);font-size:11px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}.assistant-answer{align-self:flex-start;background:#ffffff08}.assistant-answer .assistant-inline-link{color:var(--blue);text-decoration:underline;text-underline-offset:2px}.assistant-answer .assistant-inline-link:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:2px}.assistant-question{align-self:flex-end;border-color:#4387ff45;background:#4387ff15;color:#dceaff}
-.assistant-suggestions{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.assistant-suggestions button{padding:6px 9px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font:9px var(--sans);cursor:pointer;transition:border-color .2s,color .2s}.assistant-suggestions button:hover{border-color:#4387ff80;color:var(--text)}
+/* var(--muted) is remapped inside the chat scope, so pills use --faint ink
+   and carry their own horizontal padding (CopilotKit's host has none there). */
+/* CopilotKit's host chain contains pointer-events:none layers; the docked
+   row must re-enable them or its clicks never land. */
+.assistant-suggestions{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0;padding:0 var(--chat-pad);pointer-events:auto}.assistant-suggestions button{padding:6px 9px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--faint);font:9px var(--sans);cursor:pointer;transition:border-color .2s,color .2s}.assistant-suggestions button:hover{border-color:#4387ff80;color:var(--text)}
 .assistant-form{display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--line)}.assistant-form input{flex:1;min-width:0;height:42px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:#070c16;color:var(--text);font:16px var(--sans)}.assistant-form input::placeholder{color:var(--faint)}.assistant-form button{width:42px;border:0;border-radius:9px;background:var(--blue);color:#0c1930;font-size:18px;cursor:pointer}.assistant-note{margin:8px 0 0;color:var(--faint);font:8px var(--mono);letter-spacing:.2px}
+.assistant-copilot{position:relative;display:flex;flex-direction:column;flex:1;min-height:0;margin-top:12px}
+/* CopilotChat's unclassed root must fill the panel and lay out as a column
+   so its message area grows and the composer stays docked at the bottom. */
+.assistant-copilot>:first-child{flex:1;min-height:0;display:flex;flex-direction:column}
+/* Docked between the message area and the composer; AssistantWidget moves
+   the node into that slot once the chat mounts. */
+.assistant-suggestions{margin:6px 0;flex:0 0 auto}
+/* Inline email follow-up form shown right after "no exact answer" replies. */
+.assistant-followup-slot{margin:2px 0 4px}
+.assistant-confirm{margin:6px 0 2px;padding:12px 20px;border-radius:999px;background:var(--panel);color:var(--text);font:14px/1.5 var(--sans)}
+/* Email follow-up form mirrors the chat composer: one pill, round send inside. */
+.assistant-followup{display:flex;align-items:center;gap:6px;margin:6px 0 2px;padding:4px 6px 4px 16px;background:rgba(255,255,255,.08);border-radius:28px}
+.assistant-followup input{flex:1;min-width:0;height:auto;padding:8px 6px;border:0;background:transparent;color:var(--text);font:16px var(--sans)}
+.assistant-followup input::placeholder{color:var(--faint)}
+.assistant-followup input:focus{outline:none}
+.assistant-followup:focus-within{box-shadow:0 0 0 2px var(--blue)}
+.assistant-followup button{flex:0 0 auto;width:36px;height:36px;border:0;border-radius:50%;background:var(--blue);color:#0c1930;font-size:16px;cursor:pointer}
+.assistant-followup button:disabled{opacity:.55;cursor:default}
+html.theme-light .assistant-followup{background:#ffffff;border:1px solid var(--line)}
+html.theme-light .assistant-followup input{color:var(--text)}
+
 @media(max-width:760px){.portfolio-assistant{right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}.assistant-toggle{min-height:46px;padding:0 13px}.assistant-panel{height:min(560px,calc(100vh - 92px));height:min(560px,calc(100dvh - 92px));padding:14px}.assistant-suggestions button{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.assistant-toggle,.assistant-suggestions button{transition:none}.assistant-toggle:hover{transform:none}}
 

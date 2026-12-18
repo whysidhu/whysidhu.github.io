@@ -1,29 +1,41 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { askAgent } from '../src/assistant-api.js';
+import { clearAnonToken, getAnonToken, sendFollowUp } from '../src/assistant-api.js';
 
-test('preserves the Python agent request and answer contract', async () => {
-  const answer = await askAgent('What are you learning?', {
+test('sendFollowUp preserves the idempotent email follow-up contract', async () => {
+  const deliveries = [];
+  const message = await sendFollowUp({ question: 'what is your college', email: 'visitor@example.com', idempotencyKey: 'key-1' }, {
     apiUrl: 'https://agent.example/',
     fetcher: async (url, options) => {
-      assert.equal(url, 'https://agent.example/chat');
-      assert.equal(options.method, 'POST');
-      assert.deepEqual(JSON.parse(options.body), { question: 'What are you learning?' });
-      return Response.json({ answer: 'Python foundations' });
+      deliveries.push({ url, method: options.method, body: JSON.parse(options.body) });
+      return Response.json({ message: 'Your question was sent to Siddharth.' });
     },
   });
-  assert.deepEqual(answer, { answer: 'Python foundations', needsEmail: false });
+  assert.equal(message, 'Your question was sent to Siddharth.');
+  assert.equal(deliveries.length, 1);
+  assert.equal(deliveries[0].url, 'https://agent.example/follow-up');
+  assert.equal(deliveries[0].method, 'POST');
+  assert.deepEqual(deliveries[0].body, { question: 'what is your college', email: 'visitor@example.com', idempotency_key: 'key-1' });
 });
 
-test('preserves request IDs without exposing backend error details', async () => {
-  await assert.rejects(askAgent('Hello', {
-    apiUrl: 'https://agent.example',
-    fetcher: async () => Response.json({ detail: 'Internal details' }, { status: 503, headers: { 'X-Request-ID': 'abc123' } }),
-  }), error => error.requestId === 'abc123' && !error.message.includes('Internal details'));
+test('getAnonToken fetches the signed anonymous identity once and caches it', async () => {
+  clearAnonToken();
+  let calls = 0;
+  const options = {
+    apiUrl: 'https://agent.example/',
+    fetcher: async (url, init) => {
+      calls++;
+      assert.equal(url, 'https://agent.example/anon-identity');
+      assert.equal(init.method, 'POST');
+      return Response.json({ token: 'visitor-token', user_id: 'visitor-id' });
+    },
+  };
+  assert.equal(await getAnonToken(options), 'visitor-token');
+  assert.equal(await getAnonToken(options), 'visitor-token');
+  assert.equal(calls, 1);
 });
 
-test('rejects malformed and empty answers', async () => {
-  for (const answer of ['', ' ', null, {}]) {
-    await assert.rejects(askAgent('Hello', { apiUrl: 'https://agent.example', fetcher: async () => Response.json({ answer }) }));
-  }
+test('getAnonToken surfaces backend failures', async () => {
+  clearAnonToken();
+  await assert.rejects(getAnonToken({ apiUrl: 'https://agent.example', fetcher: async () => Response.json({ detail: 'nope' }, { status: 503 }) }), /anonymous identity/i);
 });

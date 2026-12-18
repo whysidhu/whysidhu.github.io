@@ -23,28 +23,46 @@ test('navigation and theme persist across page loads', async ({ page }, testInfo
   await expect(page.locator('html')).toHaveClass(/theme-light/);
   await expect(page.locator('.menu-toggle')).toHaveAttribute('aria-expanded', 'false');
 });
-test('chat preserves API contract and safe links', async ({ page }) => {
-  await page.route('**/chat', async route => {
-    expect(route.request().postDataJSON()).toEqual({ question: 'Tell me about your project' });
-    await route.fulfill({ json: { answer: 'See https://whysrini.github.io for more.' } });
-  });
+// The mocked runtime failures make CopilotKit show an error banner that can
+// cover the assistant toggle on small viewports; dismiss it before clicking.
+async function dismissCopilotErrorBanner(page) {
+  const banner = page.locator('[data-testid="copilot-error-banner"]');
+  for (let i = 0; i < 15 && !(await banner.count()); i++) {
+    await page.waitForTimeout(200);
+  }
+  if (await banner.count()) {
+    await banner.getByRole('button').last().click({ timeout: 2000 }).catch(() => {});
+  }
+}
+
+test('assistant panel opens with CopilotKit chat controls and Escape restores focus', async ({ page }) => {
+  await page.route('**/anon-identity', route => route.fulfill({ json: { token: 'test-token', user_id: 'test-user' } }));
   await page.goto('/');
+  await dismissCopilotErrorBanner(page);
   await page.getByRole('button', { name: /Ask about me/ }).click();
-  await expect(page.getByRole('textbox')).toBeFocused();
-  await page.getByRole('button', { name: 'Tell me about your project', exact: true }).click();
-  await expect(page.locator('.assistant-inline-link')).toHaveAttribute('href', 'https://whysrini.github.io');
+  await expect(page.getByRole('textbox')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Send message' })).toBeVisible();
+  // Stock CopilotKit boilerplate must never surface (chatDisclaimerText: '').
+  await expect(page.getByText(/AI can make mistakes/i)).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page.getByRole('button', { name: /Ask about me/ })).toBeFocused();
 });
-test('chat failure permits retry and displays request reference', async ({ page }) => {
-  await page.route('**/chat', route => route.fulfill({ status: 503, headers: { 'X-Request-ID': 'test123', 'Access-Control-Expose-Headers': 'X-Request-ID' }, json: { detail: 'Unavailable' } }));
+test('chat surface probes the CopilotKit runtime and degrades gracefully when it fails', async ({ page }) => {
+  const runtimeRequests = [];
+  await page.route('**/anon-identity', route => route.fulfill({ json: { token: 'test-token', user_id: 'test-user' } }));
+  await page.route('**/api/copilotkit/**', route => {
+    runtimeRequests.push(new URL(route.request().url()).pathname);
+    return route.fulfill({ status: 500, json: { detail: 'mocked runtime failure' } });
+  });
   await page.goto('/services');
+  await dismissCopilotErrorBanner(page);
   await page.getByRole('button', { name: /Ask about services/ }).click();
   await page.getByRole('textbox').fill('Hello');
-  await page.getByRole('button', { name: 'Send question' }).click();
-  await expect(page.getByText(/Reference: test123/)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Send question' })).toBeEnabled();
+  await expect.poll(() => runtimeRequests.length, { timeout: 15000 }).toBeGreaterThan(0);
+  await expect(page.getByRole('textbox')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
 });
 test('published data and video remain available', async ({ request }) => {
   expect((await (await request.get('/learning.json')).json()).stages).toHaveLength(7);
@@ -115,50 +133,6 @@ test('section URLs have no hashes and support direct visits and legacy links', a
   await page.goto('/#/%23about');
   await expect(page).toHaveURL(/\/about$/);
   await expect(page.locator('#about')).toBeInViewport();
-});
-
-test('unknown answer sends original question and email and safely retries', async ({ page }) => {
-  let chats = 0;
-  const deliveries = [];
-  await page.route('**/chat', async route => {
-    chats++;
-    await route.fulfill({ json: { answer: 'What is your email address so I can follow up?', needs_email: true } });
-  });
-  await page.route('**/follow-up', async route => {
-    deliveries.push(route.request().postDataJSON());
-    await route.fulfill(deliveries.length === 1
-      ? { status: 502, headers: { 'X-Request-ID': 'email123', 'Access-Control-Expose-Headers': 'X-Request-ID' }, json: { detail: 'Failed' } }
-      : { json: { message: 'Your question was sent to Siddharth.' } });
-  });
-  await page.goto('/');
-  await page.getByRole('button', { name: /Ask about me/ }).click();
-  await page.getByRole('textbox').fill('what is you college');
-  await page.getByRole('button', { name: 'Send question', exact: true }).click();
-  await expect(page.getByRole('textbox')).toHaveAttribute('type', 'email');
-  await page.getByRole('textbox').fill('info@lexiot.com');
-  await page.getByRole('button', { name: 'Send follow-up' }).click();
-  await expect(page.getByText(/Reference: email123/)).toBeVisible();
-  await expect(page.getByRole('textbox')).toHaveValue('info@lexiot.com');
-  await page.getByRole('button', { name: 'Send follow-up' }).click();
-  await expect(page.getByText('Your question was sent to Siddharth.')).toBeVisible();
-  expect(chats).toBe(1);
-  expect(deliveries).toHaveLength(2);
-  expect(deliveries[0]).toEqual({
-    question: 'what is you college', email: 'info@lexiot.com',
-    idempotency_key: expect.stringMatching(/^[0-9a-f-]{36}$/),
-  });
-  expect(deliveries[1]).toEqual(deliveries[0]);
-  await expect(page.getByRole('textbox')).toHaveAttribute('type', 'text');
-});
-
-test('visitor can cancel email follow-up', async ({ page }) => {
-  await page.route('**/chat', route => route.fulfill({ json: { answer: 'Please share your email.', needs_email: true } }));
-  await page.goto('/');
-  await page.getByRole('button', { name: /Ask about me/ }).click();
-  await page.getByRole('textbox').fill('Unknown question');
-  await page.getByRole('button', { name: 'Send question', exact: true }).click();
-  await page.getByRole('button', { name: 'Ask another question', exact: true }).click();
-  await expect(page.getByRole('textbox')).toHaveAttribute('type', 'text');
 });
 
 test('page navigation clears the previous home section indicator', async ({ page }, testInfo) => {

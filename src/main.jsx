@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { lazy, Suspense, useLayoutEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Home from './pages/Home';
@@ -7,8 +7,11 @@ import Learning from './pages/Learning';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import Intro from './components/Intro';
-import Assistant from './components/Assistant';
+// The chat lives in its own chunk: CopilotKit's markdown/mermaid deps (~3 MB
+// raw) only load when the visitor first opens the assistant.
+const Assistant = lazy(() => import('./components/AssistantWidget.jsx'));
 import { initializeEffects } from './effects';
+
 import { routeDetails, normalizeLegacyUrl } from './routes';
 import './portfolio.css';
 import './styles.css';
@@ -74,8 +77,12 @@ function App() {
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
     <Footer page={page} />
-    <Assistant page={page} />
+    <Suspense fallback={null}>
+      <Assistant page={page} />
+    </Suspense>
   </>;
 }
 
-createRoot(document.getElementById('root')).render(<BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><App /></BrowserRouter>);
+createRoot(document.getElementById('root')).render(
+  <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><App /></BrowserRouter>
+);

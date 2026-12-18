@@ -1,6 +1,10 @@
 # Siddharth’s portfolio
 
-React 18 + Vite 6 + Tailwind CSS 3. The portfolio, learning path, services, animations, light/dark theme, and Python-backed chat are preserved. CopilotKit is deferred to the next step.
+React 18 + Vite 6 + Tailwind CSS 3. The portfolio, learning path, services, animations, and light/dark theme are preserved. The chat widget is powered by CopilotKit: the browser talks to the CopilotKit Intelligence runtime (Python `copilotkit-intelligence-runtime`) mounted by the FastAPI backend in `qa-Agent-profile`, which proxies runs to the Microsoft Agent Framework agent over AG-UI.
+
+## Chat identity
+
+Each visitor gets a per-visitor anonymous identity: the frontend calls `POST /anon-identity` once, stores the HMAC-signed token in `localStorage`, and sends it as an `Authorization: Bearer` header on every runtime request. The backend verifies the signature and the Intelligence runtime scopes threads to that visitor, so anonymous visitors never see each other's chats. See the `qa-Agent-profile` README for the server-side setup (`CPK_INTELLIGENCE_API_KEY`, `ANON_IDENTITY_SECRET`).
 
 ## Develop locally
 
@@ -26,7 +30,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Browser tests mock chat responses; they do not send questions to the live agent or OpenAI.
+Browser tests mock the CopilotKit runtime endpoints; they do not send questions to the live agent or OpenAI. Note: the CopilotKit v2 bundle is large (markdown/mermaid dependencies); if bundle size matters, code-split the assistant behind a dynamic `import()` as a follow-up.
 
 ## GitHub Pages
 
