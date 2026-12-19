@@ -1,4 +1,4 @@
-export default function Intro() {
+const Intro = () => {
   return <div className="intro-screen" aria-hidden="true">
     <div className="intro-noise" />
     <div className="intro-content"><div className="intro-stack">
@@ -11,3 +11,5 @@ export default function Intro() {
     </div></div>
   </div>;
 }
+
+export default Intro;

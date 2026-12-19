@@ -1,4 +1,4 @@
-export function initializeEffects() {
+export const initializeEffects = () => {
 const controller = new AbortController();
 const { signal } = controller;
 const timers = [];

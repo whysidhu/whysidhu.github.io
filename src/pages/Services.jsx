@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 
-export default function Services() {
+const Services = () => {
   return (<main className="services-main section-wrap" id="main" tabIndex={-1}>
       <p className="services-breadcrumb"><Link to="/">HOME</Link><span aria-hidden="true">/</span> SERVICES</p>
       <section className="services-hero" aria-labelledby="services-title">
@@ -38,3 +38,5 @@ export default function Services() {
       </section>
     </main>);
 }
+
+export default Services;

@@ -6,10 +6,10 @@ export const UNKNOWN_MARKER = "I don't have an exact answer";
 
 let delivered = false;
 
-export function isFollowUpDelivered() {
+export const isFollowUpDelivered = () => {
   return delivered;
 }
 
-export function markFollowUpDelivered() {
+export const markFollowUpDelivered = () => {
   delivered = true;
 }

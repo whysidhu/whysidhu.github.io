@@ -3,7 +3,7 @@ import { UNKNOWN_MARKER } from '../followup-state.js';
 
 // Watches the chat message list; when an "no exact answer" reply lands, the
 // inline email form is parked directly after that message (via a portal holder).
-export default function useFollowUpObserver(open, rootRef) {
+const useFollowUpObserver = (open, rootRef) => {
   const [followUp, setFollowUp] = useState(null);
   const [slot, setSlot] = useState(null);
 
@@ -38,3 +38,5 @@ export default function useFollowUpObserver(open, rootRef) {
 
   return { followUp, slot };
 }
+
+export default useFollowUpObserver;

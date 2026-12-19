@@ -1,8 +1,27 @@
+import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { LearningCurve, LearningStage } from '../components/LearningTimeline';
-import data from '../../public/learning.json';
 
-export default function Learning() {
+const fetchLearning = async () => {
+  const response = await fetch('/learning.json');
+  if (!response.ok) throw new Error('Learning data unavailable.');
+  return response.json();
+};
+
+const Learning = () => {
+  const { data, isLoading, error } = useQuery({ queryKey: ['learning'], queryFn: fetchLearning });
+  if (isLoading || !data) {
+    return <main className="learning-main section-wrap" id="main" tabIndex={-1}>
+      <p className="learning-breadcrumb"><Link to="/">HOME</Link><span aria-hidden="true">/</span> LEARNING PATH</p>
+      <p className="learning-intro">Loading the learning path…</p>
+    </main>;
+  }
+  if (error) {
+    return <main className="learning-main section-wrap" id="main" tabIndex={-1}>
+      <p className="learning-breadcrumb"><Link to="/">HOME</Link><span aria-hidden="true">/</span> LEARNING PATH</p>
+      <p className="learning-intro">The learning path is unavailable right now.</p>
+    </main>;
+  }
   return (<main className="learning-main section-wrap" id="main" tabIndex={-1}>
       <p className="learning-breadcrumb"><Link to="/">HOME</Link><span aria-hidden="true">/</span> LEARNING PATH</p>
       <section className="learning-hero" aria-labelledby="learning-title">
@@ -37,3 +56,5 @@ export default function Learning() {
       
     </main>);
 }
+
+export default Learning;

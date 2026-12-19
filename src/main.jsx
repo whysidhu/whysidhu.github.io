@@ -1,6 +1,8 @@
-import React, { lazy, Suspense, useLayoutEffect, useRef } from 'react';
+import { lazy, Suspense, useLayoutEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { queryClient } from './query.js';
 import Home from './pages/Home';
 import Services from './pages/Services';
 import Learning from './pages/Learning';
@@ -28,7 +30,7 @@ const metadata = {
   services: ['Services — Siddharth', 'Explore custom AI agents, hosting and deployment, website creation, and AI photo and video services.'],
 };
 
-function App() {
+const App = () => {
   const location = useLocation();
   const { page = 'home', section } = routeDetails[location.pathname] || {};
   const firstVisit = useRef(true);
@@ -84,5 +86,7 @@ function App() {
 }
 
 createRoot(document.getElementById('root')).render(
-  <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><App /></BrowserRouter>
+  <QueryClientProvider client={queryClient}>
+    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><App /></BrowserRouter>
+  </QueryClientProvider>
 );

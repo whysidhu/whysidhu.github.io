@@ -1,3 +1,7 @@
+import { useMutation } from '@tanstack/react-query';
+import { queryClient } from './query.js';
+import { markFollowUpDelivered } from './followup-state.js';
+
 const env = import.meta.env || {};
 
 // Backend base URL for the custom endpoints (/chat, /follow-up, /anon-identity).
@@ -7,37 +11,45 @@ export const defaultApiUrl = env.VITE_ASSISTANT_API_URL || 'https://qa-agent.up.
 export const defaultRuntimeUrl = env.VITE_COPILOTKIT_RUNTIME_URL || `${defaultApiUrl.replace(/\/$/, '')}/api/copilotkit`;
 
 const ANON_TOKEN_KEY = 'whysidhu:anon-identity';
-let anonTokenCache = null;
 
 // Option 2 per-visitor identity: fetch (once) and cache an HMAC-signed anonymous
 // token the CopilotKit runtime verifies, so every visitor gets their own thread scope.
-export async function getAnonToken({ apiUrl, fetcher = fetch } = {}) {
+export const getAnonToken = async ({ apiUrl, fetcher = fetch } = {}) => {
   if (!apiUrl) throw new Error('apiUrl is required for anonymous identity');
-  if (anonTokenCache) return anonTokenCache;
+  return queryClient.fetchQuery({
+    queryKey: ['anon-identity', apiUrl],
+    queryFn: () => fetchAnonIdentity({ apiUrl, fetcher }),
+  });
+}
+
+const fetchAnonIdentity = async ({ apiUrl, fetcher }) => {
   try {
     const stored = globalThis.localStorage?.getItem(ANON_TOKEN_KEY);
-    if (stored) {
-      anonTokenCache = stored;
-      return stored;
-    }
+    if (stored) return stored;
   } catch { /* storage unavailable (private mode, tests) */ }
   const response = await fetcher(`${apiUrl.replace(/\/$/, '')}/anon-identity`, { method: 'POST' });
   if (!response.ok) throw new Error('Could not obtain an anonymous identity.');
   const result = await response.json().catch(() => ({}));
   if (typeof result.token !== 'string' || !result.token) throw new Error('Invalid anonymous identity response.');
-  anonTokenCache = result.token;
   try {
     globalThis.localStorage?.setItem(ANON_TOKEN_KEY, result.token);
   } catch { /* storage unavailable */ }
   return result.token;
 }
 
-export function clearAnonToken() {
-  anonTokenCache = null;
+export const clearAnonToken = () => {
+  queryClient.removeQueries({ queryKey: ['anon-identity'] });
   try {
     globalThis.localStorage?.removeItem(ANON_TOKEN_KEY);
   } catch { /* storage unavailable */ }
 }
+
+// Follow-up email submission as a mutation: pending/error/success come from
+// TanStack Query instead of hand-rolled status state.
+export const useFollowUpMutation = () => useMutation({
+  mutationFn: ({ question, email }) => sendFollowUp({ question, email, idempotencyKey: crypto.randomUUID() }, { apiUrl: defaultApiUrl }),
+  onSuccess: () => markFollowUpDelivered(),
+});
 
 // Self-heal stale identities: a cached token can outlive the backend secret
 // that signed it (server restart with a different ANON_IDENTITY_SECRET), which
@@ -60,7 +72,7 @@ if (nativeFetch) {
   };
 }
 
-export async function sendFollowUp({ question, email, idempotencyKey }, { apiUrl, signal, fetcher = fetch }) {
+export const sendFollowUp = async ({ question, email, idempotencyKey }, { apiUrl, signal, fetcher = fetch }) => {
   const response = await fetcher(`${apiUrl.replace(/\/$/, '')}/follow-up`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

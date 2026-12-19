@@ -1,4 +1,4 @@
-export function LearningCurve({ stages }) {
+export const LearningCurve = ({ stages }) => {
   const points = stages.map((_, index) => {
     const progress = index / Math.max(stages.length - 1, 1);
     return { x: 34 + 652 * progress, y: 232 - 176 * progress ** 1.32 };
@@ -17,7 +17,7 @@ export function LearningCurve({ stages }) {
   </svg>;
 }
 
-export function LearningStage({ stage, index }) {
+export const LearningStage = ({ stage, index }) => {
   const number = String(index + 1).padStart(2, '0');
   const date = new Date(`${stage.date}T00:00:00Z`);
   const label = Number.isNaN(date.getTime()) ? 'Date to set' : new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(date);

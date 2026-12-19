@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 
-export default function Header({ page }) {
+const Header = ({ page }) => {
   const [open, setOpen] = useState(false);
   const [theme, setTheme] = useState(() => {
     try { return localStorage.getItem('portfolio-theme') === 'light' ? 'light' : 'dark'; }
@@ -29,3 +29,5 @@ export default function Header({ page }) {
     </nav>
   </header>;
 }
+
+export default Header;

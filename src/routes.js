@@ -12,7 +12,7 @@ export const routeDetails = {
   '/services/contact-us': { page: 'services', section: 'contact-us' },
 };
 
-export function normalizeLegacyUrl(pathname, hash) {
+export const normalizeLegacyUrl = (pathname, hash) => {
   let path = pathname;
   if (hash.startsWith('#/')) path = hash.slice(1);
   else if (hash) path += hash;

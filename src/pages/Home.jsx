@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 
-export default function Home() {
+const Home = () => {
   return (<main id="main" tabIndex={-1}>
       <section className="hero section-wrap" id="top" aria-labelledby="hero-title">
         <div className="hero-copy">
@@ -75,3 +75,5 @@ export default function Home() {
       </section>
     </main>);
 }
+
+export default Home;
